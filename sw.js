@@ -1,5 +1,5 @@
 // Hors ligne : réponse immédiate depuis le cache, mise à jour en arrière-plan.
-const CACHE = 'muscu2027-cf9671f41c';
+const CACHE = 'muscu2027-e5d82215db';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x.startsWith('muscu2027-') && x !== CACHE && x !== 'muscu2027-ext').map((x) => caches.delete(x)))).then(() => self.clients.claim())); });
