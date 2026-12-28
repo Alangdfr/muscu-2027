@@ -512,6 +512,52 @@ button.glass { text-align: left; width: 100%; color: inherit; font: inherit; }
 .picker button { position: relative; }
 .picker svg { position: absolute; top: 4px; right: 5px; margin: 0; width: 12px; height: 12px; }
 
+/* ---------- v5 : un exercice à la fois ---------- */
+.page.focus { gap: 11px; }
+.gps { display: flex; gap: 6px; }
+.gp { flex: 1; min-width: 0; height: 40px; border-radius: 14px; border: 1px solid var(--line); background: var(--card-hi); color: var(--muted); font: inherit; font-size: 14.5px; font-weight: 700; display: grid; place-items: center; }
+.gp svg { width: 16px; height: 16px; }
+.gp.ok { background: rgba(155, 224, 216, 0.16); color: var(--teal); border-color: transparent; }
+.gp.on { background: var(--fg); color: var(--ink); }
+.rirb { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 11px 14px; border-radius: 20px; background: rgba(184, 156, 242, 0.16); border: 1px solid rgba(184, 156, 242, 0.32); }
+.rirb p { margin: 0; flex: 1 1 150px; min-width: 0; font-size: 13.5px; line-height: 1.35; }
+.rirb > div { display: flex; gap: 6px; }
+.rirb button { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--fg); color: var(--ink); font: inherit; font-weight: 700; font-size: 15px; }
+.sspair { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; padding: 4px; border-radius: 20px; background: rgba(255,255,255,.06); border: 1px solid var(--line); }
+.sspair button { border: 0; background: none; color: var(--muted); font: inherit; padding: 7px 10px; border-radius: 16px; text-align: left; min-width: 0; }
+.sspair b { display: block; font-size: 13.5px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sspair small { font-size: 12px; }
+.sspair button[aria-pressed="true"] { background: var(--fg); color: var(--ink); }
+.focus .superset { display: none; }
+.focus .set:not(.open) .set-row { min-height: 48px; }
+.focus .set.open { padding: 11px 12px; gap: 9px; }
+.hint.goal p { line-height: 1.35; }
+.hint.goal .gl { display: block; font-size: 12.5px; }
+.hint.goal b { font-size: 17px; }
+.hint.goal small { font-size: 13px; }
+.pin { margin: 0; display: flex; gap: 8px; align-items: center; font-size: 14.5px; font-weight: 600; color: var(--gold); }
+.pin svg { width: 16px; height: 16px; flex: none; }
+.ex-foot { display: flex; gap: 4px; }
+.ex-foot .add-set { flex: 1; min-width: 0; white-space: nowrap; font-size: 13.5px; padding-inline: 4px; }
+.fnav { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.fnav .btn:disabled { opacity: .35; }
+.btn.text.ink { color: var(--ink); min-height: 40px; }
+.glass.alert { flex-direction: row; align-items: center; gap: 12px; }
+.alert > svg { width: 22px; height: 22px; flex: none; color: var(--teal); }
+.alert p { margin: 0; flex: 1; min-width: 0; line-height: 1.35; }
+.alert .stack { gap: 6px; }
+.focus .steppers { width: 100%; }
+.focus .stp { padding: 5px; }
+.focus .stp .val { min-width: 0; flex: 1; }
+.focus .stp .val small { white-space: nowrap; font-size: 11.5px; }
+.warm-r > svg { grid-column: 3; }
+.ex-foot .add-set svg { flex: none; width: 15px; height: 15px; }
+.rirb { flex-wrap: nowrap; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 6px); z-index: 20; background: #2b2438; }
+.rirb p { flex: 1 1 0; } .rirb b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .rirb br { display: none; }
+.sspair + .ex .label { display: none; }
+.ex.started .tempo, .ex.started .hint.goal small, .ex.started .last { display: none; }
+.ex.started .nogoal { display: none; }
+
 </style>
 </head>
 <body>
@@ -568,7 +614,7 @@ const BLOCKS = [
 const DAYS = {
   A: {
     id: 'A', name: 'Dos · Biceps', short: 'Dos', tone: 'lav',
-    focus: 'Largeur du dos (V), épaisseur, arrière d\'épaule, biceps',
+    focus: 'Largeur du dos (V), épaisseur, arrière d\'épaule, biceps, mollets et abdos',
     slots: [
       { id: 'A1', group: 'Dos — largeur', sets: 3, reps: [6, 10], heavy: [5, 8], rest: 150, compound: true, grow: true, inc: 2.5,
         options: [
@@ -614,11 +660,24 @@ const DAYS = {
           { id: 'pupitre', name: 'Curl pupitre (EZ ou machine)', cue: 'Descends jusqu\'au bras presque tendu, contrôle.' },
         ],
         why: 'Le brachial pousse le biceps vers le haut : bras plus épais.' },
+      { id: 'A6', pair: 'A6', role: 'a', group: 'Mollets', sets: 2, reps: [8, 15], rest: 15, inc: 5,
+        options: [
+          { id: 'mollets-debout', name: 'Mollets debout (machine)', cue: 'Genoux tendus, pause 2 s en bas en étirement, monte complètement.' },
+          { id: 'mollets-presse', name: 'Mollets à la presse', cue: 'Genoux tendus, étirement complet.' },
+          { id: 'mollets-halt', name: 'Mollets debout haltère (une jambe)', cue: 'Avant du pied sur une marche, haltère du même côté, étirement complet en bas.' },
+        ],
+        why: 'Trois petites doses par semaine : les mollets récupèrent vite.' },
+      { id: 'A6b', pair: 'A6', role: 'b', group: 'Abdos', sets: 2, reps: [8, 15], rest: 60, inc: 2.5,
+        options: [
+          { id: 'releve-jambes', name: 'Relevés de jambes suspendu', bw: true, cue: 'Enroule le bassin, pas d\'élan.' },
+          { id: 'crunch-poulie', name: 'Crunch à la poulie', cue: 'À genoux, enroule la colonne, les hanches ne bougent pas.' },
+        ],
+        why: 'Deuxième dose d\'abdos de la semaine, pour qu\'ils ressortent en juin.' },
     ],
   },
   B: {
     id: 'B', name: 'Pecs · Triceps', short: 'Pecs', tone: 'peach',
-    focus: 'Haut des pecs, épaisseur du torse, triceps (2/3 du bras)',
+    focus: 'Haut des pecs, épaisseur du torse, triceps (2/3 du bras), mollets et abdos',
     slots: [
       { id: 'B1', group: 'Pecs — haut', sets: 3, reps: [6, 10], heavy: [5, 8], rest: 150, compound: true, grow: true, inc: 2,
         options: [
@@ -660,7 +719,14 @@ const DAYS = {
           { id: 'kickback', name: 'Kickback poulie', cue: 'Buste penché, bras parallèle au sol, tends complètement.' },
         ],
         why: 'Finition des chefs latéral et médial.' },
-      { id: 'B6', group: 'Abdos', sets: 2, reps: [10, 15], rest: 60, inc: 2.5,
+      { id: 'B6a', pair: 'B6', role: 'a', group: 'Mollets', sets: 2, reps: [8, 15], rest: 15, inc: 5,
+        options: [
+          { id: 'mollets-debout', name: 'Mollets debout (machine)', cue: 'Genoux tendus, pause 2 s en bas en étirement, monte complètement.' },
+          { id: 'mollets-presse', name: 'Mollets à la presse', cue: 'Genoux tendus, étirement complet.' },
+          { id: 'mollets-halt', name: 'Mollets debout haltère (une jambe)', cue: 'Avant du pied sur une marche, haltère du même côté, étirement complet en bas.' },
+        ],
+        why: 'En superset avec les abdos : presque pas de temps en plus.' },
+      { id: 'B6', pair: 'B6', role: 'b', group: 'Abdos', sets: 3, reps: [10, 15], rest: 60, inc: 2.5,
         options: [
           { id: 'crunch-poulie', name: 'Crunch à la poulie', cue: 'À genoux, enroule la colonne, les hanches ne bougent pas.' },
           { id: 'releve-jambes', name: 'Relevés de jambes suspendu', bw: true, cue: 'Enroule le bassin, pas d\'élan.' },
@@ -698,7 +764,7 @@ const DAYS = {
           { id: 'legcurl-allonge', name: 'Leg curl allongé', cue: 'Hanches plaquées sur le banc.' },
         ],
         why: 'Assis plutôt qu\'allongé : nettement plus de croissance des ischios (Maeo 2021).' },
-      { id: 'C4b', pair: 'C4', role: 'b', group: 'Quadriceps — isolation', sets: 2, reps: [10, 15], rest: 90, inc: 2.5,
+      { id: 'C4b', pair: 'C4', role: 'b', group: 'Quadriceps — isolation', sets: 3, reps: [10, 15], rest: 90, inc: 2.5,
         options: [
           { id: 'legext', name: 'Leg extension', cue: 'Dossier incliné vers l\'arrière si possible, pause en haut.' },
         ],
@@ -714,6 +780,7 @@ const DAYS = {
         options: [
           { id: 'mollets-debout', name: 'Mollets debout (machine)', cue: 'Genoux tendus, pause 2 s en bas en étirement, monte complètement.' },
           { id: 'mollets-presse', name: 'Mollets à la presse', cue: 'Genoux tendus, étirement complet.' },
+          { id: 'mollets-halt', name: 'Mollets debout haltère (une jambe)', cue: 'Avant du pied sur une marche, haltère du même côté, étirement complet en bas.' },
         ],
         why: 'Debout plutôt qu\'assis : beaucoup plus de croissance des mollets (Kinoshita 2023).' },
     ],
@@ -723,7 +790,7 @@ const DAY_ORDER = ['A', 'B', 'C'];
 
 /** Pourquoi ce programme (affiché dans l'onglet Programme). */
 const SCIENCE = [
-  { t: 'Volume progressif', d: '16 à 22 séries par séance, +1 série sur les exercices clés aux blocs Volume et Pic. Plus de séries = plus de muscle, avec des rendements décroissants : on monte par paliers plutôt que d\'un coup.', src: 'Pelland et al., 2024' },
+  { t: 'Volume progressif', d: '20 à 26 séries par séance, +1 série sur les exercices clés aux blocs Volume et Pic. Plus de séries = plus de muscle, avec des rendements décroissants : on monte par paliers plutôt que d\'un coup.', src: 'Pelland et al., 2024' },
   { t: 'Près de l\'échec', d: 'RIR = répétitions qu\'il te reste. On commence à 3 et on finit à 1–0. La croissance augmente quand on s\'arrête près de l\'échec ; sur les gros mouvements on reste à 1 pour la sécurité.', src: 'Robinson et al., 2024' },
   { t: 'Muscles étirés', d: 'Extension triceps au-dessus de la tête, leg curl assis, mollets debout, curl incliné : chaque fois que c\'est possible, l\'exercice qui étire le muscle sous charge.', src: 'Maeo 2021, 2023 ; Kinoshita 2023' },
   { t: 'Priorité esthétique', d: '9 séries d\'élévations latérales par semaine, dos large, haut des pecs en premier, triceps en position longue : ce qui change le plus la silhouette.', src: '' },
@@ -739,7 +806,7 @@ const OPT_EQ = {
   'incline-machine': 'machine', 'couche-barre': 'barbell', 'couche-machine': 'machine', dips: 'bw', 'ecarte-poulie': 'cable', 'pec-deck': 'machine',
   'ecarte-halt': 'dumbbell', 'ext-overhead': 'cable', 'ext-halt': 'dumbbell', 'barre-front': 'ez', pushdown: 'cable', kickback: 'cable', 'crunch-poulie': 'cable',
   'releve-jambes': 'bw', squat: 'barbell', hack: 'machine', presse: 'machine', rdl: 'barbell', 'rdl-halt': 'dumbbell', 'dev-halt': 'dumbbell',
-  'dev-machine': 'machine', militaire: 'barbell', 'legcurl-assis': 'machine', 'legcurl-allonge': 'machine', legext: 'machine', 'mollets-debout': 'machine', 'mollets-presse': 'machine',
+  'dev-machine': 'machine', militaire: 'barbell', 'legcurl-assis': 'machine', 'legcurl-allonge': 'machine', legext: 'machine', 'mollets-debout': 'machine', 'mollets-presse': 'machine', 'mollets-halt': 'dumbbell',
 };
 const EQUIPMENT = {
   barbell: { name: 'Barre olympique', step: 2.5 }, ez: { name: 'Barre EZ', step: 2.5 }, dumbbell: { name: 'Haltères (par haltère)', step: 2 },
@@ -753,7 +820,7 @@ const MUSCLES = {
 };
 const SLOT_MUSCLES = {
   A1: { lats: 1, biceps: 0.5, drear: 0.5 }, A2: { upper: 1, lats: 0.5, biceps: 0.5, drear: 0.5 }, A3: { lats: 1 }, A4: { dside: 1 }, A4b: { drear: 1, upper: 0.5 },
-  A5: { biceps: 1 }, A5b: { biceps: 1 }, B1: { chest: 1, dfront: 0.5, triceps: 0.5 }, B2: { chest: 1, triceps: 0.5, dfront: 0.5 }, B3: { chest: 1 },
+  A5: { biceps: 1 }, A5b: { biceps: 1 }, A6: { calves: 1 }, A6b: { abs: 1 }, B6a: { calves: 1 }, B1: { chest: 1, dfront: 0.5, triceps: 0.5 }, B2: { chest: 1, triceps: 0.5, dfront: 0.5 }, B3: { chest: 1 },
   B4: { triceps: 1 }, B5: { dside: 1 }, B5b: { triceps: 1 }, B6: { abs: 1 }, C1: { quads: 1, glutes: 0.5 }, C2: { hams: 1, glutes: 1 },
   C3: { dfront: 1, dside: 0.5, triceps: 0.5 }, C4: { hams: 1 }, C4b: { quads: 1 }, C5: { dside: 1 }, C5b: { calves: 1 },
 };
@@ -810,13 +877,13 @@ const SLOT_MUSCLES = {
   const emptyData = () => ({
     version: 2,
     profile: { startWeight: 66, junePhase: 'seche', name: 'Alan' },
-    sessions: [], choice: {}, boxing: [], weights: [], waist: [],
-    settings: { sound: true, steps: defaultSteps(), bar: 20 },
+    sessions: [], choice: {}, boxing: [], weights: [], waist: [], pins: {}, lastBackup: 0, backupSnooze: 0,
+    settings: { sound: true, focus: true, steps: defaultSteps(), bar: 20 },
   });
   const state = {
     data: emptyData(),
     rest: { endAt: null, duration: 0, label: '' },
-    ui: { tab: 'home', page: null, sheet: null, summaryId: null, sessionOpen: true, progWeek: null, openDay: null, pick: null, open: {}, warmOpen: {}, exKey: null, exFromSession: false, allJournal: false },
+    ui: { tab: 'home', page: null, sheet: null, summaryId: null, sessionOpen: true, progWeek: null, openDay: null, pick: null, short: false, fg: null, fe: null, idleAck: 0, update: false, open: {}, warmOpen: {}, exKey: null, exFromSession: false, allJournal: false },
   };
   const D = () => state.data;
   let version = 0;
@@ -838,7 +905,7 @@ const SLOT_MUSCLES = {
     out.settings.steps = { ...defaultSteps(), ...((d.settings || {}).steps || {}) };
     // Tout ce qui est fait avant le 4 janvier est une séance d'essai : elle ne compte pas.
     out.sessions = (out.sessions || []).map((s) => (s.startedAt < PROGRAM_START.getTime() || s.week === 0 ? { ...s, week: 0, practice: true } : s));
-    out.version = 3;
+    out.pins = out.pins || {}; out.version = 5;
     return out;
   }
   async function load() {
@@ -905,20 +972,19 @@ const SLOT_MUSCLES = {
     const technique = b.id === 'pic' && !slot.compound ? 'Dernière série : continue en partielles dans l\'étirement jusqu\'à l\'échec.' : '';
     return { sets, lo: reps[0], hi: reps[1], rir: rirFor(w, slot), rest: slot.rest, deload: !!b.deload, technique };
   }
-  function estimateMin(dayId, w) {
-    const slots = DAYS[dayId].slots;
+  /** Durée d'une liste [{slot, sets, rest}] : les supersets s'enchaînent. */
+  function estimateList(list) {
     let t = 6 * 60;
-    slots.forEach((s, i) => {
-      if (s.role === 'b') return;
-      const a = prescription(s, w);
-      t += 60; if (s.compound && i > 0) t += 90;
-      if (s.pair) {
-        const b = prescription(partnerOf(dayId, s), w);
-        for (let k = 0; k < Math.max(a.sets, b.sets); k += 1) { if (k < a.sets) t += 40; if (k < b.sets) t += 55; t += b.rest; }
-      } else t += a.sets * (40 + a.rest);
+    list.forEach((x, i) => {
+      const sl = x.slot, b = sl.role === 'a' ? list.find((y) => y.slot.pair === sl.pair && y.slot.role === 'b') : null;
+      if (sl.role === 'b' && list.some((y) => y.slot.pair === sl.pair && y.slot.role === 'a')) return;
+      t += 60; if (sl.compound && i > 0) t += 90;
+      if (b) for (let k = 0; k < Math.max(x.sets, b.sets); k += 1) { if (k < x.sets) t += 40; if (k < b.sets) t += 55; t += b.rest; }
+      else t += x.sets * (40 + x.rest);
     });
     return Math.round(t / 60);
   }
+  const estimateMin = (dayId, w, short) => estimateList(short ? buildExercises(dayId, w, true).map((e) => ({ slot: slotById(e.slot), sets: e.sets.length, rest: e.rest })) : DAYS[dayId].slots.map((sl) => { const p = prescription(sl, w); return { slot: sl, sets: p.sets, rest: p.rest }; }));
 
   // ---------------------------------------------------------------------
   // Matériel : paliers, échauffement, disques
@@ -977,44 +1043,64 @@ const SLOT_MUSCLES = {
   const lastDone = (e, session) => priorOf(e, session).find((h) => workSets(h.e).length);
 
   /** Charge et reps proposées, avec double progression, décharge, recalcul et réserve déclarée. */
+  const meanE1 = (e, sets) => sets.reduce((a, x) => a + epley(loadOf(e, x), x.r + (x.rir ?? e.rir ?? 2)), 0) / sets.length;
+  /** La moitié des séries (ou plus) sous la fourchette. */
+  const missed = (e) => { const ws = workSets(e); return ws.filter((x) => x.r < e.lo).length >= ws.length / 2; };
+  const topLoad = (e) => Math.max(...workSets(e).map((x) => x.w || 0));
   function suggestion(e, session) {
-    const step = stepOf(e);
+    const step = stepOf(e), body = isBw(e) ? bodyW() : 0, mid = Math.round((e.lo + e.hi) / 2);
+    const loadFor = (e1, reps) => e1 / (1 + (reps + e.rir) / 30) - body;
     const hist = priorOf(e, session).filter((h) => workSets(h.e).length);
     if (!hist.length) {
       const tr = session.practice ? null : lastTrial(e);
-      const target = Math.round((e.lo + e.hi) / 2);
       if (tr) {
         // Pas encore d'historique compté : on part de la force mesurée pendant les essais.
-        const ts = workSets(tr.e);
-        const e1 = Math.max(...ts.map((x) => epley(loadOf(tr.e, x), x.r + (x.rir ?? 3))));
-        let w = e1 / (1 + (target + e.rir) / 30); if (isBw(e)) w -= bodyW();
-        const top = ts.reduce((a, x) => ((x.w || 0) >= (a.w || 0) ? x : a), ts[0]);
-        return { kind: 'trial', w: floorTo(Math.max(0, w), step), reps: target, summary: setTxt(tr.e, top), date: tr.s.startedAt };
+        const ts = workSets(tr.e), top = ts.reduce((a, x) => ((x.w || 0) >= (a.w || 0) ? x : a), ts[0]);
+        return { kind: 'trial', w: floorTo(Math.max(0, loadFor(meanE1(tr.e, ts), mid)), step), reps: mid, summary: setTxt(tr.e, top), date: tr.s.startedAt };
       }
-      return { kind: 'first', reps: target };
+      return { kind: 'first', reps: mid };
     }
     const normal = hist.filter((h) => !h.e.deload);
-    const base = (normal[0] || hist[0]).e;
-    const sets = workSets(base);
-    const topW = Math.max(...sets.map((x) => x.w || 0));
+    const base = (normal[0] || hist[0]).e, sets = workSets(base), topW = topLoad(base);
     const top = sets.filter((x) => Math.abs((x.w || 0) - topW) < 0.01);
     const summary = `${top.length} × ${new Set(top.map((x) => x.r)).size === 1 ? top[0].r : top.map((x) => x.r).join('·')} à ${f1(topW)} kg`;
     const rirs = sets.map((x) => x.rir).filter((v) => v != null);
     const avgRir = rirs.length ? rirs.reduce((a, b) => a + b, 0) / rirs.length : null;
     if (e.deload) return { kind: 'deload', w: isBw(e) ? floorTo(topW * 0.5, step) : roundTo(topW * 0.9, step), reps: e.lo + 1, summary };
-    if (base.lo !== e.lo || base.hi !== e.hi) {
-      const e1 = Math.max(...sets.map((x) => epley(loadOf(base, x), x.r + (x.rir ?? base.rir ?? 2))));
-      const target = Math.round((e.lo + e.hi) / 2);
-      let w = e1 / (1 + (target + e.rir) / 30);
-      if (isBw(e)) w -= bodyW();
-      return { kind: 'recalc', w: floorTo(w, step), reps: target, summary };
+    const e1 = meanE1(base, sets);
+    // Reprise après une pause : on allège, la force revient vite.
+    const gap = daysBetween(hist[0].s.startedAt, session.startedAt);
+    if (gap >= 18) {
+      const f = gap >= 56 ? 0.8 : gap >= 28 ? 0.9 : 0.95;
+      const ref = base.lo !== e.lo || base.hi !== e.hi ? Math.min(topW, Math.max(0, loadFor(e1, mid))) : topW;
+      const w = Math.max(isBw(e) ? 0 : step, Math.min(topW, roundTo((ref + body) * f - body, step)));
+      return { kind: 'back', w, reps: mid, summary, days: gap };
     }
+    if (base.lo !== e.lo || base.hi !== e.hi) return { kind: 'recalc', w: Math.max(isBw(e) ? 0 : step, floorTo(Math.max(0, loadFor(e1, mid)), step)), reps: mid, summary };
+    // Charge trop lourde : deux séances ratées de suite, ou une séance très en dessous.
+    if (missed(base)) {
+      const avg = sets.reduce((a, x) => a + x.r, 0) / sets.length, prev = normal[1] && normal[1].e;
+      const twice = prev && prev.lo === e.lo && missed(prev) && topLoad(prev) >= topW - 0.01;
+      if (twice || avg < e.lo - 2.5) {
+        if (isBw(e) && topW < 0.01) return { kind: 'assist', w: 0, reps: Math.max(1, Math.round(avg) + 1), perSet: sets.map((x) => x.r + 1), summary };
+        const reps = Math.round(e.lo + (e.hi - e.lo) / 3), floor = isBw(e) ? 0 : step;
+        return { kind: 'lower', w: Math.max(floor, Math.min(topW - step, floorTo(Math.max(0, loadFor(e1, reps)), step))), reps, summary };
+      }
+    }
+    // On ne monte que si la charge suivante reste dans la fourchette (évite 12 → 16 kg d'un coup).
+    const repsAt = (w) => (e1 / (w + body) - 1) * 30 - e.rir;
+    const canUp = (n) => repsAt(topW + step * n) >= e.lo - 0.5;
+    const upReps = (n) => clamp(Math.round(repsAt(topW + step * n)), e.lo, e.hi);
     if (top.every((x) => x.r >= e.hi)) {
-      const jump = avgRir != null && avgRir >= e.rir + 2 ? 2 : 1;
-      return { kind: 'up', w: topW + step * jump, reps: e.lo, summary, jump };
+      if (canUp(1) || top.every((x) => x.r >= e.hi + 5)) {
+        const jump = avgRir != null && avgRir >= e.rir + 2 && canUp(2) && step * 2 <= (topW + body) * 0.1 ? 2 : 1;
+        return { kind: 'up', w: topW + step * jump, reps: upReps(jump), summary, jump };
+      }
+      const max = e.hi + 5;
+      return { kind: 'extend', w: topW, reps: Math.min(max, Math.min(...top.map((x) => x.r)) + 1), perSet: sets.map((x) => Math.min(max, x.r + 1)), summary, next: topW + step };
     }
-    if (avgRir != null && avgRir >= e.rir + 2) return { kind: 'easy', w: topW + step, reps: e.lo + 1, summary, avgRir };
-    return { kind: 'reps', w: topW, reps: Math.min(e.hi, Math.min(...top.map((x) => x.r)) + 1), perSet: sets.map((x) => Math.min(e.hi, x.r + 1)), summary };
+    if (avgRir != null && avgRir >= e.rir + 2 && canUp(1)) return { kind: 'easy', w: topW + step, reps: upReps(1), summary, avgRir, jump: 1 };
+    return { kind: 'reps', w: topW, reps: Math.min(e.hi, Math.min(...top.map((x) => x.r)) + 1), perSet: sets.map((x) => Math.min(Math.max(e.hi, x.r), x.r + 1)), summary };
   }
   function placeholderFor(e, i, sug) {
     if (!sug || sug.kind === 'first') {
@@ -1030,12 +1116,20 @@ const SLOT_MUSCLES = {
     const sets = workSets(h.e); const x = sets[Math.min(i, sets.length - 1)];
     return x ? `${pre} ${setTxt(h.e, x)}` : '';
   }
+  /** Stagnation : les 4 dernières séances ne font pas mieux que les 4 d'avant. */
   function plateau(e, session) {
-    const h = priorOf(e, session).filter((x) => !x.e.deload && workSets(x.e).length).slice(0, 4).map((x) => bestE1(x.e));
-    return h.length === 4 && h.slice(0, 3).every((v) => v <= h[3] * 1.005);
+    let list = priorOf(e, session).filter((x) => !x.e.deload && workSets(x.e).length).slice(0, 8);
+    const cut = list.findIndex((x, i) => i < list.length - 1 && daysBetween(list[i + 1].s.startedAt, x.s.startedAt) >= 18);
+    if (cut >= 0) list = list.slice(0, cut + 1); // après une pause, on repart de zéro
+    const h = list.map((x) => meanE1(x.e, workSets(x.e)));
+    if (h.length < 8) return false;
+    const avg = (l) => l.reduce((a, b) => a + b, 0) / l.length, a = h.slice(0, 4), b = h.slice(4);
+    return avg(a) <= avg(b) && Math.max(...a) <= Math.max(...b);
   }
-  /** Records de la séance : 1RM estimé, charge, reps à charge égale ou plus lourde, volume. */
-  function records(e, session) {
+  /** Records affichés : force estimée et charge. Reps et volume restent un détail du bilan. */
+  const records = (e, session) => allRecords(e, session).filter((r) => r === '1RM' || r === 'Charge');
+  const minorRecords = (e, session) => allRecords(e, session).filter((r) => r === 'Reps' || r === 'Volume');
+  function allRecords(e, session) {
     const prior = priorOf(e, session).filter((h) => workSets(h.e).length);
     const cur = workSets(e);
     const out = [];
@@ -1043,7 +1137,7 @@ const SLOT_MUSCLES = {
     const pSets = prior.flatMap((h) => workSets(h.e).map((x) => ({ w: loadOf(h.e, x), r: x.r })));
     const cSets = cur.map((x) => ({ w: loadOf(e, x), r: x.r }));
     const maxE1 = Math.max(...pSets.map((x) => epley(x.w, x.r)));
-    if (Math.max(...cSets.map((x) => epley(x.w, x.r))) > maxE1 + 0.05) out.push('1RM');
+    if (Math.max(...cSets.map((x) => epley(x.w, x.r))) > maxE1 * 1.02) out.push('1RM');
     if (Math.max(...cSets.map((x) => x.w)) > Math.max(...pSets.map((x) => x.w)) + 0.01) out.push('Charge');
     if (cSets.some((c) => c.r > Math.max(0, ...pSets.filter((p) => p.w >= c.w - 0.01).map((p) => p.r)) && pSets.some((p) => p.w >= c.w - 0.01))) out.push('Reps');
     if (volumeOf(e) > Math.max(...prior.map((h) => volumeOf(h.e))) + 0.5) out.push('Volume');
@@ -1075,11 +1169,15 @@ const SLOT_MUSCLES = {
     return n;
   }
   /** Construit les exercices d'une séance (sans l'enregistrer). */
-  function buildExercises(dayId, wk) {
-    return DAYS[dayId].slots.map((slot) => {
-      const p = prescription(slot, Math.max(1, wk)), opt = optFor(slot);
-      return { slot: slot.id, opt: opt.id, lo: p.lo, hi: p.hi, rir: p.rir, rest: p.rest, deload: p.deload, note: '', warm: 0, sets: Array.from({ length: p.sets }, () => ({ r: null, w: null, done: false })) };
-    });
+  function buildExercises(dayId, wk, short) {
+    let list = DAYS[dayId].slots.map((slot) => ({ slot, p: prescription(slot, Math.max(1, wk)) }));
+    if (short) {
+      // Version ~40 min : les gros exercices restent entiers, les isolations passent à 2 séries, les derniers blocs sautent.
+      list.forEach((x) => { if (!x.slot.compound) x.p.sets = Math.min(2, x.p.sets); });
+      const est = () => estimateList(list.map((x) => ({ slot: x.slot, sets: x.p.sets, rest: x.p.rest })));
+      while (est() > 42 && list.length > 3) { const last = list[list.length - 1].slot; list = list.filter((x) => (last.pair ? x.slot.pair !== last.pair : x.slot !== last)); }
+    }
+    return list.map(({ slot, p }) => ({ slot: slot.id, opt: optFor(slot).id, lo: p.lo, hi: p.hi, rir: p.rir, rest: p.rest, deload: p.deload, note: '', warm: 0, sets: Array.from({ length: p.sets }, () => ({ r: null, w: null, done: false })) }));
   }
 
   // ---------------------------------------------------------------------
@@ -1141,6 +1239,7 @@ const SLOT_MUSCLES = {
     star: '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>',
     camera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>', disc: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/>',
     sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+    pin: '<path d="M9 3h6l-1 6 4 4H6l4-4zM12 13v8"/>',
     dumbbell: '<path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/>',
     moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>', body: '<circle cx="12" cy="5" r="2.5"/><path d="M6 9h12M12 9v6M9 21l3-6 3 6"/>',
   };
@@ -1266,7 +1365,11 @@ const SLOT_MUSCLES = {
     switch (sug.kind) {
       case 'first': return `Première fois : trouve une charge qui te permet ~${sug.reps} reps en gardant ${e.rir} rep${e.rir > 1 ? 's' : ''} en réserve.`;
       case 'trial': return `Calculé d'après ton essai du ${fmtShort(sug.date)} (${sug.summary}) : charge pour ${sug.reps} reps à RIR ${e.rir}.`;
-      case 'up': return `${sug.summary} la dernière fois : haut de fourchette atteint${sug.jump > 1 ? ' avec de la marge' : ''}, on monte de ${f2(stepOf(e) * sug.jump)} kg et on repart à ${sug.reps} reps.`;
+      case 'up': return `${sug.summary} la dernière fois : haut de fourchette atteint${sug.jump > 1 ? ' avec de la marge' : ''}, on monte de ${f2(stepOf(e) * sug.jump)} kg et tu vises ${sug.reps} reps.`;
+      case 'extend': return `${sug.summary} : le palier suivant (${f1(sug.next)} kg) ferait sortir de la fourchette. Garde la charge et ajoute encore une rep, puis on monte.`;
+      case 'lower': return `${sug.summary} : trop lourd pour ${e.lo}–${e.hi} reps. On redescend pour repartir proprement.`;
+      case 'back': return `${sug.days} jours sans cet exercice : on allège pour la reprise, la force revient vite.`;
+      case 'assist': return `${sug.summary} : trop dur au poids du corps. Prends un élastique ou la machine assistée, ou choisis une autre variante.`;
       case 'easy': return `${sug.summary} avec ~${f0(sug.avgRir)} reps en réserve : trop facile, on monte d'un cran.`;
       case 'reps': return `${sug.summary} la dernière fois : même charge, vise une rep de plus par série (double progression).`;
       case 'recalc': return `Nouvelle fourchette ${e.lo}–${e.hi} : charge recalculée d'après ton 1RM estimé.`;
@@ -1290,7 +1393,7 @@ const SLOT_MUSCLES = {
   function planRows(rows, dark) {
     return `<div class="plan${dark ? ' ink' : ''}">${rows.map(({ e, slot, sug }) => `<button class="plan-row" data-action="openEx" data-key="${esc(keyOf(e))}">
       <span class="pi">${slotLabel(slot)}</span><span class="pn"><b>${esc(exName(e))}</b><small>${e.sets.length} × ${e.lo}–${e.hi} · RIR ${e.rir}${slot.pair ? ' · superset' : ''}</small></span>
-      <span class="pt">${sug.kind === 'up' || sug.kind === 'easy' ? icon('up') : ''}${esc(sugText(sug, e))}</span></button>`).join('')}</div>`;
+      <span class="pt">${sug.kind === 'up' || sug.kind === 'easy' ? icon('up') : sug.kind === 'lower' || sug.kind === 'back' ? icon('down') : ''}${esc(sugText(sug, e))}</span></button>`).join('')}</div>`;
   }
   function heroCard() {
     const act = active();
@@ -1313,6 +1416,7 @@ const SLOT_MUSCLES = {
       <p class="ink-muted small">${pre ? 'Essai · RIR 3' : `Semaine ${w} · ${esc(b.name)} · RIR ${b.deload ? 4 : rirFor(wk, null)}`} · ${nSets} séries · ≈ ${estimateMin(sel, wk)} min</p>
       ${planRows(rows, true)}
       <button class="btn dark" data-action="start" data-day="${sel}">${icon('play')}${pre ? 'Démarrer l\'essai' : 'Démarrer la séance'}</button>
+      <button class="btn text ink" data-action="preview" data-day="${sel}" data-short="1">Pressé ? Version courte · ${estimateMin(sel, wk, true)} min</button>
     </section>`;
   }
   function weekCard() {
@@ -1361,6 +1465,8 @@ const SLOT_MUSCLES = {
     const nowD = new Date(now()), tk = todayKey(), w = programWeek(nowD), b = blockFor(w), pre = w === 0;
     let html = `<header class="head"><div><p class="date">${esc(fmtLong(nowD))} · ${pre ? 'avant-programme' : w > 26 ? 'programme terminé' : `S${w} · ${esc(b.name)}`}</p><h1>Salut, ${esc(D().profile.name || 'toi')}</h1></div>
       <div class="head-actions"><span class="chip" aria-label="Semaines complètes d'affilée">${icon('flame')}${streak()}</span><button class="orb avatar" data-action="openSettings" aria-label="Réglages">${esc((D().profile.name || 'A')[0])}</button></div></header>`;
+    if (state.ui.update) html += `<section class="glass alert">${icon('dl')}<p><b>Nouvelle version disponible</b><br><span class="muted small">Tes données ne bougent pas.</span></p><button class="pill solid" data-action="reloadApp">Mettre à jour</button></section>`;
+    if (backupDue()) html += `<section class="glass alert">${icon('upload')}<p><b>Sauvegarde tes séances</b><br><span class="muted small">Elles ne sont que sur cet iPhone. Enregistre le fichier dans Fichiers ou iCloud.</span></p><div class="stack"><button class="pill solid" data-action="exportJSON">Sauvegarder</button><button class="pill" data-action="laterBackup">Plus tard</button></div></section>`;
     html += daysStrip(tk, 'noop');
     if (pre) {
       const n = trials().length;
@@ -1425,10 +1531,11 @@ const SLOT_MUSCLES = {
       <section class="glass"><div class="mchips">${chips}</div><p class="muted small">Les exercices secondaires comptent pour une demi-série (le rowing pour les biceps, par exemple). La cible pour la prise de muscle : 10 à 20 séries par muscle et par semaine.</p></section>
       <p class="section">Les règles de progression</p>
       <section class="glass tight">
-        <div class="sci"><b>Double progression</b><p>Tu restes à la même charge et tu ajoutes des reps jusqu'au haut de la fourchette sur toutes les séries. Ensuite la charge monte d'un cran (réglé dans Réglages → Ta salle) et tu repars en bas.</p></div>
+        <div class="sci"><b>Double progression</b><p>Tu restes à la même charge et tu ajoutes des reps jusqu'au haut de la fourchette sur toutes les séries. Ensuite, si le palier suivant te laisse dans la fourchette, la charge monte d'un cran (réglé dans Réglages → Ta salle) et tu repars en bas.</p></div>
         <div class="sci"><b>Réserve (RIR)</b><p>Après chaque série, note combien de reps tu aurais encore pu faire. Si tu en gardes 2 de plus que la cible, l'app monte la charge plus vite.</p></div>
         <div class="sci"><b>Tempo</b><p>Polyarticulaires : descente 2 s contrôlée, remontée puissante. Isolations : descente 3 s et 1 s de pause en étirement. Pas d'élan.</p></div>
-        <div class="sci"><b>Stagnation</b><p>Si le 1RM estimé n'avance plus sur 4 séances, l'app te propose de changer de variante ou de redescendre de 10 % pour remonter.</p></div>
+        <div class="sci"><b>Baisse et reprise</b><p>Deux séances de suite sous la fourchette, ou une très en dessous : l'app baisse la charge. Après 18 jours sans un exercice, elle allège de 5 à 20 % selon la durée de la pause.</p></div>
+        <div class="sci"><b>Stagnation</b><p>Si tes 4 dernières séances ne font pas mieux que les 4 d'avant, l'app te propose de changer de variante.</p></div>
       </section>
       <p class="section">Pourquoi ce programme</p>
       <section class="glass tight">${SCIENCE.map((s) => `<div class="sci"><b>${esc(s.t)}</b><p>${esc(s.d)}</p>${s.src ? `<small>${esc(s.src)}</small>` : ''}</div>`).join('')}</section>
@@ -1493,7 +1600,7 @@ const SLOT_MUSCLES = {
       <div class="tiles two">
         <div class="glass tile"><span class="label">Séances</span><b>${all.length}<small> / ${Math.max(0, Math.min(26, cw)) * 3}</small></b><span class="small muted">faites / prévues à ce jour</span></div>
         <div class="glass tile"><span class="label">Tonnage total</span><b>${f1(tonnage / 1000)}<small> t</small></b><span class="small muted">charge × reps cumulées</span></div>
-        <div class="glass tile"><span class="label">Records battus</span><b>${prs.n}</b><span class="small muted">1RM, charge, reps, volume</span></div>
+        <div class="glass tile"><span class="label">Records battus</span><b>${prs.n}</b><span class="small muted">1RM estimé ou charge</span></div>
         <div class="glass tile"><span class="label">Régularité</span><b>${regular == null ? '—' : `${regular}<small> %</small>`}</b><span class="small muted">semaines à 3 séances</span></div>
       </div>
       <section class="glass">
@@ -1589,6 +1696,7 @@ const SLOT_MUSCLES = {
         ${repsBest ? `<div class="li"><span class="idx gold">${icon('trophy')}</span><div class="txt"><div class="t sm">Plus de reps sur la meilleure série</div><div class="s">${esc(fmtShort(repsBest.x.s.startedAt))}</div></div><div class="end"><b>${esc(setTxt(repsBest.x.e, repsBest.bs))}</b></div></div>` : ''}
         ${volBest ? `<div class="li"><span class="idx gold">${icon('trophy')}</span><div class="txt"><div class="t sm">Plus gros volume en une séance</div><div class="s">${esc(fmtShort(volBest.s.startedAt))} · ${workSets(volBest.e).length} séries</div></div><div class="end"><b>${f0(volumeOf(volBest.e))}</b><div class="s">kg</div></div></div>` : ''}
       </section>` : `<section class="glass"><p class="muted">${tr.length ? `Pas encore de séance comptée. Ton essai sert de point de départ : ${esc(sugText(sug, e))}.` : 'Pas encore d\'historique. Les courbes, records et maxima apparaîtront après ta première séance.'}</p></section>`}
+      <section class="glass"><div class="row"><span class="label">Note épinglée</span><button class="pill" data-action="pinNote" data-key="${esc(key)}">${icon('pencil')}${D().pins[key] ? 'Modifier' : 'Ajouter'}</button></div>${pinHtml(key) || '<p class="muted small">Réglage du banc, cran de la machine… Elle s\'affiche à chaque séance.</p>'}</section>
       <p class="section">Exécution</p>
       <section class="glass"><p class="muted">${esc(opt.cue)}</p><div class="hint">${icon('info')}<p>${esc(slot.why)}</p></div></section>
       <p class="section">Variantes · chacune garde sa progression</p>
@@ -1612,6 +1720,7 @@ const SLOT_MUSCLES = {
       if (!s.practice && latest(keyOf(e))) { const pl = planOne(e.slot, e.opt); if (pl.e.opt === e.opt) next = `<div class="s nx">${icon('target')}Prochaine fois : <b class="fg">${esc(sugText(pl.sug, pl.e))}</b></div>`; }
       return `<button class="li hist" data-action="openEx" data-key="${esc(keyOf(e))}"><div class="txt"><div class="t sm">${esc(exName(e))}${recs.length ? ` <span class="pill gold sm">${icon('trophy')}${esc(recs.join(' · '))}</span>` : ''}</div>
         <div class="sets-txt">${ws.map((y) => `<span>${esc(setTxt(e, y))}${y.rir != null ? `<i>${y.rir === 3 ? '3+' : y.rir}</i>` : ''}</span>`).join('')}</div>
+        ${minorRecords(e, s).length ? `<div class="s">Aussi : meilleur ${esc(minorRecords(e, s).map((r) => (r === 'Reps' ? 'nombre de reps à cette charge' : 'volume')).join(' et '))}</div>` : ''}
         ${prev ? `<div class="s">Avant : ${esc(workSets(prev.e).map((y) => setTxt(prev.e, y)).join(' · '))}</div>` : ''}${next}</div>
         <div class="end"><b>${f1(bestE1(e))}</b><div class="s">${prev ? deltaTag(pct(bestE1(e), bestE1(prev.e))) : (slot && slot.compound ? '1RM' : 'kg')}</div></div></button>`;
     }).join('');
@@ -1671,11 +1780,11 @@ const SLOT_MUSCLES = {
       <section class="glass"><div class="seg">${[['seche', 'Définition'], ['maintien', 'Maintien'], ['prise', 'Prise']].map(([v, l]) => `<button aria-pressed="${p.junePhase === v}" data-action="june" data-v="${v}">${l}</button>`).join('')}</div>
         <p class="muted small">${p.junePhase === 'seche' ? 'Du 7 au 30 juin : environ −1 kg pour faire ressortir le muscle.' : p.junePhase === 'maintien' ? 'Du 7 au 30 juin : tu gardes ton poids maximum.' : 'Tu continues la prise jusqu\'au 30 juin (+0,2 kg/semaine).'}</p></section>
       <p class="section">Séance</p>
-      <section class="glass"><div class="srow"><span>Son de fin de repos</span><button class="switch" role="switch" aria-checked="${st.sound}" data-action="toggleSound" aria-label="Son de fin de repos"></button></div>
+      <section class="glass"><div class="srow"><span>Un exercice à la fois</span><button class="switch" role="switch" aria-checked="${st.focus !== false}" data-action="toggleFocus" aria-label="Un exercice à la fois"></button></div><div class="srow"><span>Son de fin de repos</span><button class="switch" role="switch" aria-checked="${st.sound}" data-action="toggleSound" aria-label="Son de fin de repos"></button></div>
         <p class="muted small">Safari ne peut pas faire vibrer l'iPhone : bip + flash à la fin du repos. Coupe le mode silencieux.</p></section>
       <p class="section">Données</p>
       <section class="glass tight">
-        <button class="li" data-action="exportJSON"><span class="idx ghost">${icon('dl')}</span><div class="txt"><div class="t">Exporter une sauvegarde</div><div class="s">JSON, à garder dans Fichiers</div></div></button>
+        <button class="li" data-action="exportJSON"><span class="idx ghost">${icon('dl')}</span><div class="txt"><div class="t">Exporter une sauvegarde</div><div class="s">${D().lastBackup ? `Dernière : ${esc(fmtLong(D().lastBackup))}` : 'Aucune pour l\'instant. À garder dans Fichiers'}</div></div></button>
         <button class="li" data-action="exportCSV"><span class="idx ghost">${icon('table')}</span><div class="txt"><div class="t">Exporter pour Power BI / Excel</div><div class="s">Séries + jours (CSV)</div></div></button>
         <button class="li" data-action="importJSON"><span class="idx ghost">${icon('upload')}</span><div class="txt"><div class="t">Restaurer une sauvegarde</div><div class="s">Remplace les données actuelles</div></div></button>
         <button class="li" data-action="eraseAll"><span class="idx ghost">${icon('trash')}</span><div class="txt"><div class="t">Tout effacer</div></div></button>
@@ -1689,7 +1798,54 @@ const SLOT_MUSCLES = {
   // Séance en cours
   // ---------------------------------------------------------------------
   function currentIdx(e) { const i = e.sets.findIndex((x) => !x.done); return i; }
+  const pinHtml = (key) => (D().pins[key] ? `<p class="pin">${icon('pin')}<span>${esc(D().pins[key])}</span></p>` : '');
+  /** Blocs de la séance : un exercice seul, ou les deux d'un superset. */
+  function groupsOf(s) {
+    const out = [];
+    s.ex.forEach((e, i) => { const sl = slotById(e.slot), g = out[out.length - 1]; if (g && ((sl.pair && g.pair === sl.pair) || g.slot === e.slot)) g.idx.push(i); else out.push({ pair: sl.pair, slot: e.slot, idx: [i] }); });
+    return out;
+  }
+  const left = (e) => e.sets.some((x) => !x.done);
+  function focusPos(s) {
+    const gs = groupsOf(s); let g = state.ui.fg;
+    if (g == null || !gs[g]) { g = gs.findIndex((x) => x.idx.some((i) => left(s.ex[i]))); if (g < 0) g = gs.length - 1; }
+    let e = state.ui.fe;
+    if (e == null || !gs[g].idx.includes(e)) { e = gs[g].idx.find((i) => left(s.ex[i])); if (e == null) e = gs[g].idx[0]; }
+    return { gs, g, e };
+  }
+  /** Après une série : l'autre exercice du superset, ou le bloc suivant quand tout est fait. */
+  function advance(s, idx) {
+    const { gs } = focusPos(s); const g = gs.findIndex((x) => x.idx.includes(idx)); const role = slotById(s.ex[idx].slot).role;
+    const n = (i) => s.ex[i].sets.filter((x) => x.done).length;
+    const other = gs[g].idx.find((i) => i !== idx && left(s.ex[i]) && (role === 'a' || !left(s.ex[idx]) || n(i) <= n(idx)));
+    if (other != null) { state.ui.fg = g; state.ui.fe = other; return; }
+    if (left(s.ex[idx])) { state.ui.fg = g; state.ui.fe = idx; return; }
+    let k = gs.findIndex((x, j) => j > g && x.idx.some((i) => left(s.ex[i]))); if (k < 0) k = gs.findIndex((x) => x.idx.some((i) => left(s.ex[i])));
+    state.ui.fg = k < 0 ? g : k; state.ui.fe = null; if (k >= 0) state.ui.toTop = true;
+  }
+  /** Question de réserve sur la dernière série validée, même si l'écran a changé d'exercice. */
+  function rirBanner(s) {
+    let best = null; s.ex.forEach((e, ei) => e.sets.forEach((x, i) => { if (x.done && x.at && (!best || x.at > best.x.at)) best = { x, i, ei, e }; }));
+    if (!best || best.x.rir != null) return '';
+    return `<div class="rirb"><p><b>${esc(setTxt(best.e, best.x))} · ${esc(exName(best.e))}</b><br>Reps en réserve ?</p><div>${[0, 1, 2, 3].map((v) => `<button data-action="setRir" data-e="${best.ei}" data-i="${best.i}" data-v="${v}">${v === 3 ? '3+' : v}</button>`).join('')}</div></div>`;
+  }
+  function viewFocus(s) {
+    const day = DAYS[s.day], b = blockFor(s.week), { gs, g, e: cur } = focusPos(s);
+    const all = s.ex.flatMap((e) => e.sets), done = all.filter((x) => x.done).length;
+    const allDone = done === all.length;
+    const pills = gs.map((x, i) => { const ok = x.idx.every((k) => !left(s.ex[k])); return `<button class="gp${i === g ? ' on' : ''}${ok ? ' ok' : ''}" data-action="goGroup" data-g="${i}" aria-label="Bloc ${i + 1} : ${esc(x.idx.map((k) => exName(s.ex[k])).join(' et '))}${ok ? ', terminé' : ''}" ${i === g ? 'aria-current="step"' : ''}>${ok ? icon('check') : i + 1}</button>`; }).join('');
+    const tabs = gs[g].idx.length > 1 ? `<div class="sspair">${gs[g].idx.map((i) => { const e = s.ex[i], n = e.sets.filter((x) => x.done).length; return `<button data-action="goEx" data-e="${i}" aria-pressed="${i === cur}"><b>${esc(exName(e))}</b><small>${n}/${e.sets.length} séries</small></button>`; }).join('')}</div>` : '';
+    return `<main class="page full focus">
+      <div class="navbar"><button class="orb" data-action="minimize" aria-label="Réduire la séance">${icon('down')}</button><h1>${esc(day.name)}<span class="sub"><span data-live="elapsed">${fmtElapsed(now() - s.startedAt)}</span> · ${done}/${all.length} séries${s.practice ? ' · essai' : b.deload ? ' · décharge' : ''}</span></h1><button class="orb" data-action="sessionMenu" aria-label="Options">${icon('more')}</button></div>
+      <div class="gps" role="group" aria-label="Exercices de la séance">${pills}</div>
+      ${rirBanner(s)}
+      ${done === 0 && (s.practice || b.deload) ? `<div class="hint">${icon('info')}<p>${s.practice ? 'Séance d\'essai : cherche des charges propres, 3 reps en réserve. Rien ne compte avant le 4 janvier.' : 'Décharge : moins lourd, moitié des séries, loin de l\'échec. C\'est voulu.'}</p></div>` : ''}
+      ${tabs}${exCard(s, s.ex[cur], cur, true)}
+      <div class="fnav"><button class="btn glassy" data-action="goGroup" data-g="${g - 1}" ${g === 0 ? 'disabled' : ''}>${icon('back')}Précédent</button>${allDone || g === gs.length - 1 ? `<button class="btn${allDone ? '' : ' glassy'}" data-action="finishPrompt">${icon('check')}Terminer</button>` : `<button class="btn glassy" data-action="goGroup" data-g="${g + 1}">Suivant${icon('chev')}</button>`}</div>
+    </main>${restBar()}`;
+  }
   function viewSession(s) {
+    if (D().settings.focus !== false) return viewFocus(s);
     const day = DAYS[s.day], b = blockFor(s.week);
     const all = s.ex.flatMap((e) => e.sets), done = all.filter((x) => x.done).length;
     const pct = all.length ? Math.round((done / all.length) * 100) : 0;
@@ -1708,7 +1864,7 @@ const SLOT_MUSCLES = {
       <button class="btn" data-action="finishPrompt">${icon('check')}Terminer la séance</button>
     </main>${restBar()}`;
   }
-  function exCard(s, e, idx) {
+  function exCard(s, e, idx, focus) {
     const slot = slotById(e.slot), opt = optFor(slot, e.opt), eq = eqOf(e.opt);
     const sug = suggestion(e, s), recs = records(e, s);
     const partner = partnerOf(s.day, slot);
@@ -1728,22 +1884,18 @@ const SLOT_MUSCLES = {
           ${eq === 'barbell' && wv > 0 ? `<p class="plates">${icon('disc')}${esc(platesText(wv))}</p>` : ''}
           <button class="btn" data-action="toggleSet" data-e="${idx}" data-i="${i}">${icon('check')}Valider ${rv ?? ''} × ${wv != null ? f1(wv) : '–'} kg</button></div>`;
       }
-      const askRir = x.done && i === lastDoneI && x.rir == null;
+      const askRir = !focus && x.done && i === lastDoneI && x.rir == null;
       return `<div class="set${x.done ? ' done' : ''}">
         <button class="set-row" data-action="${x.done ? 'editSet' : 'openSet'}" data-e="${idx}" data-i="${i}"><span class="n">${i + 1}</span><span class="sv"><b class="${x.r == null && !x.done ? 'ph' : ''}">${wv != null ? f1(wv) : '–'}</b> kg × <b class="${x.r == null && !x.done ? 'ph' : ''}">${rv ?? '–'}</b>${x.rir != null ? `<em>RIR ${x.rir === 3 ? '3+' : x.rir}</em>` : ''}</span>${prev ? `<span class="prev">${esc(prev)}</span>` : ''}</button>
         <button class="check" data-action="toggleSet" data-e="${idx}" data-i="${i}" aria-label="${x.done ? `Annuler la série ${i + 1}` : `Valider la série ${i + 1}`}">${icon(x.done ? 'checkFill' : 'circle')}</button>
         ${askRir ? `<div class="rir"><span>Réserve ?</span>${[0, 1, 2, 3].map((v) => `<button data-action="setRir" data-e="${idx}" data-i="${i}" data-v="${v}">${v === 3 ? '3+' : v}</button>`).join('')}</div>` : ''}
       </div>`;
     }).join('');
-    let hint = '';
-    if (sug.kind === 'first') hint = `<div class="hint">${icon('target')}<p>Première fois : trouve une charge pour ~${sug.reps} reps en gardant ${e.rir} rep${e.rir > 1 ? 's' : ''} en réserve.</p></div>`;
-    else if (sug.kind === 'trial') hint = `<div class="hint">${icon('target')}<p>D'après ton essai (${esc(sug.summary)}) : <b class="fg">${esc(sugText(sug, e))}</b> pour démarrer.</p></div>`;
-    else if (sug.kind === 'up') hint = `<div class="hint">${icon('up')}<p>${esc(sug.summary)} : haut de fourchette atteint${sug.jump > 1 ? ' avec de la marge' : ''}. On monte à <b class="fg">${f1(sug.w)} kg</b>.</p></div>`;
-    else if (sug.kind === 'easy') hint = `<div class="hint">${icon('up')}<p>${esc(sug.summary)} et ~${f0(sug.avgRir)} reps en réserve : trop facile, on monte à <b class="fg">${f1(sug.w)} kg</b>.</p></div>`;
-    else if (sug.kind === 'reps') hint = `<div class="hint">${icon('target')}<p>${esc(sug.summary)} la dernière fois. Même charge, une rep de plus.</p></div>`;
-    else if (sug.kind === 'recalc') hint = `<div class="hint">${icon('bolt')}<p>Nouvelle fourchette ${e.lo}–${e.hi} : <b class="fg">${f1(sug.w)} kg</b>, recalculé d'après ta force.</p></div>`;
-    else if (sug.kind === 'deload') hint = `<div class="hint">${icon('info')}<p>Décharge : ${f1(sug.w)} kg, ${sug.reps} reps, sans forcer.</p></div>`;
-    if (sug.kind !== 'first' && !e.deload && plateau(e, s)) hint += `<div class="hint">${icon('info')}<p>Pas de progrès depuis 3 séances : change de variante ou baisse de 10 % et remonte.</p><button class="pill" data-action="swapEx" data-e="${idx}">${icon('swap')}Changer</button></div>`;
+    const goalSets = e.sets.map((x, i) => placeholderFor(e, i, sug));
+    const goal = sug.kind === 'first' ? '' : `<b class="fg">${esc(isBw(e) ? (sug.w > 0 ? `+${f1(sug.w)} kg` : 'Poids du corps') : `${f1(sug.w)} kg`)} × ${new Set(goalSets.map((x) => x.r)).size === 1 ? goalSets[0].r : goalSets.map((x) => x.r).join(' · ')}</b>`;
+    const hIcon = { up: 'up', easy: 'up', recalc: 'bolt', deload: 'info', lower: 'down', back: 'info', assist: 'info' }[sug.kind] || 'target';
+    let hint = `<div class="hint goal${goal ? "" : " nogoal"}">${icon(hIcon)}<p>${goal ? `<span class="gl">Objectif</span>${goal}<br>` : ''}<small>${esc(sugWhy(sug, e))}</small></p></div>`;
+    if (sug.kind !== 'first' && !e.deload && plateau(e, s)) hint += `<div class="hint">${icon('info')}<p>Pas de progrès sur tes 4 dernières séances : change de variante pour quelques semaines.</p><button class="pill" data-action="swapEx" data-e="${idx}" data-keep="1">${icon('swap')}Changer</button></div>`;
     // Échauffement calculé (polyarticulaires)
     let warm = '';
     if (slot.compound) {
@@ -1756,18 +1908,19 @@ const SLOT_MUSCLES = {
       }
     }
     const restTxt = slot.role === 'a' ? `enchaîne avec ${optFor(partner).name.toLowerCase()}` : `repos ${fmtRest(e.rest)}`;
-    return `<article class="glass ex">
+    return `<article class="glass ex${focus && e.sets.some((x) => x.done) ? ' started' : ''}">
       ${slot.pair ? `<span class="superset">Superset ${esc(slot.pair.slice(1))} · ${slot.role === 'a' ? '1/2' : '2/2'}</span>` : ''}
       <div class="ex-head"><div class="txt"><span class="label">${esc(slot.group)}</span><h2>${esc(opt.name)}</h2><p>${e.sets.length} × ${e.lo}–${e.hi} · RIR ${e.rir} · ${esc(restTxt)}</p><p class="tempo">${icon('info')}${esc(tempoFor(slot))}</p></div>
         <button class="icon-btn" data-action="exMenu" data-e="${idx}" aria-label="Options de ${esc(opt.name)}">${icon('more')}</button></div>
       ${(() => { const h = lastDone(e, s); return h ? `<div class="last"><span>Dernière fois · ${esc(fmtShort(h.s.startedAt))}</span><div class="sets-txt">${workSets(h.e).map((y) => `<span>${esc(setTxt(h.e, y))}${y.rir != null ? `<i>${y.rir === 3 ? '3+' : y.rir}</i>` : ''}</span>`).join('')}</div></div>` : ''; })()}
+      ${pinHtml(keyOf(e))}
       ${recs.length ? `<div class="recs">${recs.map((r) => `<span class="pill gold">${icon('trophy')}${r}</span>`).join('')}</div>` : ''}
       ${hint}
       ${slotById(e.slot) && prescription(slot, s.week).technique ? `<div class="hint">${icon('bolt')}<p>${esc(prescription(slot, s.week).technique)}</p></div>` : ''}
       ${e.note ? `<p class="muted small">${icon('pencil', 'display:inline;width:14px;height:14px;vertical-align:-2px')} ${esc(e.note)}</p>` : ''}
       ${warm}
       <div class="sets">${rows}</div>
-      <button class="add-set" data-action="addSet" data-e="${idx}">${icon('plus')}Ajouter une série</button>
+      <div class="ex-foot"><button class="add-set" data-action="addSet" data-e="${idx}">${icon('plus')}Série</button>${e.sets.some((x) => !x.done) && slot.options.length > 1 ? `<button class="add-set" data-action="swapEx" data-e="${idx}">${icon('swap')}Machine prise</button>` : ''}${focus && !e.sets.some((x) => x.done) ? `<button class="add-set" data-action="later">${icon('skip')}Plus tard</button>` : ''}</div>
     </article>`;
   }
   const restRunning = () => !!state.rest.endAt && state.rest.endAt > Date.now();
@@ -1798,7 +1951,7 @@ const SLOT_MUSCLES = {
     const head = (t, act = 'closeSheet', ic = 'x') => `<div class="sheet-head"><h2>${esc(t)}</h2><button class="icon-btn" data-action="${act}" aria-label="${ic === 'x' ? 'Fermer' : 'Retour'}">${icon(ic)}</button></div>`;
     let body = '';
     if (sh.type === 'menu') body = `${sh.title ? head(sh.title) : ''}${sh.sub ? `<p class="msg">${esc(sh.sub)}</p>` : ''}<div class="menu">${sh.items.map((it) => `<button class="${it.danger ? 'danger' : ''}${it.on ? ' on' : ''}" data-action="run" data-k="m${it.i}">${it.icon ? icon(it.icon) : ''}<span>${esc(it.label)}${it.sub ? `<span class="s">${esc(it.sub)}</span>` : ''}</span></button>`).join('')}</div>`;
-    else if (sh.type === 'confirm') body = `${head(sh.title)}${sh.message ? `<p class="msg">${esc(sh.message)}</p>` : ''}<button class="btn ${sh.danger ? 'danger' : ''}" data-action="run" data-k="yes">${esc(sh.confirm)}</button><button class="btn glassy" data-action="closeSheet">Annuler</button>`;
+    else if (sh.type === 'confirm') body = `${head(sh.title)}${sh.message ? `<p class="msg">${esc(sh.message)}</p>` : ''}<button class="btn ${sh.danger ? 'danger' : ''}" data-action="run" data-k="yes">${esc(sh.confirm)}</button><button class="btn glassy" data-action="closeSheet">${esc(sh.cancel || 'Annuler')}</button>`;
     else if (sh.type === 'set') body = setSheet(sh, head);
     else if (sh.type === 'num') body = `${head(sh.title)}<div class="bigfield"><label class="lbl" for="in-n">${esc(sh.label)}</label><input class="big-input" id="in-n" inputmode="${sh.text ? 'text' : 'decimal'}" value="${esc(sh.v)}" placeholder="${sh.text ? '…' : '0'}" autocomplete="off">${sh.steps.length ? `<div class="steps">${sh.steps.map((v) => `<button data-action="bumpN" data-s="${v}">${v < 0 ? '−' : '+'}${f1(Math.abs(v))}</button>`).join('')}</div>` : ''}</div>${sh.note ? `<p class="msg" style="margin:0">${esc(sh.note)}</p>` : ''}<button class="btn" data-action="saveNum">Enregistrer</button>`;
     else if (sh.type === 'info') body = `${head(sh.title)}<p class="msg" style="margin:0">${esc(sh.text)}</p>${sh.why ? `<div class="hint">${icon('info')}<p>${esc(sh.why)}</p></div>` : ''}`;
@@ -1833,14 +1986,15 @@ const SLOT_MUSCLES = {
   }
   function previewSheet(sh, head) {
     const w = programWeek(now()), wk = Math.max(0, Math.min(26, w));
-    const fake = { id: 'preview', day: sh.day, week: wk, practice: wk === 0, startedAt: now(), ex: buildExercises(sh.day, wk) };
+    const fake = { id: 'preview', day: sh.day, week: wk, practice: wk === 0, startedAt: now(), ex: buildExercises(sh.day, wk, state.ui.short) };
     const rows = fake.ex.map((e) => {
       const slot = slotById(e.slot), o = optFor(slot, e.opt), sug = suggestion(e, fake);
       const wTxt = sugText(sug, e);
       return `<div class="li"><span class="idx tone-${DAY_TONE[sh.day]}">${slot.pair ? slot.pair.slice(1) + (slot.role === 'b' ? 'b' : 'a') : slot.id.slice(1)}</span><div class="txt"><div class="t sm">${esc(o.name)}</div><div class="s">${e.sets.length} × ${e.lo}–${e.hi} · ${esc(wTxt)}${slot.compound ? ' · échauffement' : ''}</div></div>${sug.kind === 'up' || sug.kind === 'easy' ? `<span class="pill">${icon('up')}+${f2(stepOf(e) * (sug.jump || 1))} kg</span>` : ''}</div>`;
     }).join('');
-    return `${sh.back ? head(DAYS[sh.day].name, 'pickSession', 'back') : head(DAYS[sh.day].name)}<p class="msg">${w === 0 ? 'Essai · ne compte pas' : esc(blockFor(clampW(w)).name)} · RIR ${w === 0 ? 3 : rirFor(clampW(w), null)} · ≈ ${estimateMin(sh.day, clampW(w))} min · ${fake.ex.reduce((a, e) => a + e.sets.length, 0)} séries</p>
-      <div class="food-list">${rows}</div><button class="btn" data-action="start" data-day="${sh.day}">${icon('play')}Commencer la séance</button>`;
+    return `${sh.back ? head(DAYS[sh.day].name, 'pickSession', 'back') : head(DAYS[sh.day].name)}<p class="msg">${w === 0 ? 'Essai · ne compte pas' : esc(blockFor(clampW(w)).name)} · RIR ${w === 0 ? 3 : rirFor(clampW(w), null)} · ≈ ${estimateMin(sh.day, clampW(w), state.ui.short)} min · ${fake.ex.reduce((a, e) => a + e.sets.length, 0)} séries</p>
+      <div class="seg"><button data-action="setShort" data-v="0" aria-pressed="${!state.ui.short}">Complète · ${estimateMin(sh.day, clampW(w))} min</button><button data-action="setShort" data-v="1" aria-pressed="${state.ui.short}">Courte · ${estimateMin(sh.day, clampW(w), true)} min</button></div>
+      <div class="food-list">${rows}</div><button class="btn" data-action="start" data-day="${sh.day}" data-short="${state.ui.short ? 1 : 0}">${icon('play')}Commencer la séance</button>`;
   }
   function liftSheet(sh, head) {
     const [slotId, optId] = sh.key.split('|'); const slot = slotById(slotId), opt = optFor(slot, optId);
@@ -1865,7 +2019,7 @@ const SLOT_MUSCLES = {
   function restDone(late) {
     stopRest();
     if (late < 60000) { beep(); vibrate([200, 100, 200]); const f = document.createElement('div'); f.className = 'flash'; document.body.appendChild(f); setTimeout(() => f.remove(), 1000); toast('Repos terminé'); }
-    render();
+    if (state.ui.sheet) root.querySelectorAll('.restbar').forEach((x) => x.remove()); else render();
   }
   let wake = null;
   async function syncWake() {
@@ -1876,10 +2030,12 @@ const SLOT_MUSCLES = {
   // ---------------------------------------------------------------------
   // Export / import
   // ---------------------------------------------------------------------
+  const backupRef = () => D().lastBackup || Math.min(...D().sessions.filter((x) => x.endedAt).map((x) => x.startedAt));
+  const backupDue = () => !DEMO && D().sessions.filter((x) => x.endedAt).length >= 2 && now() - backupRef() > 14 * DAY && now() > (D().backupSnooze || 0);
   async function shareFile(name, mime, content) {
     const blob = new Blob([content], { type: mime });
-    try { const file = new File([blob], name, { type: mime }); if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: name }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
-    try { const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000); toast('Fichier exporté'); } catch (_) { toast('Export impossible ici'); }
+    try { const file = new File([blob], name, { type: mime }); if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: name }); return true; } } catch (e) { if (e && e.name === 'AbortError') return false; }
+    try { const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000); toast('Fichier exporté'); return true; } catch (_) { toast('Export impossible ici'); return false; }
   }
   function exportCSV() {
     const q = (v) => { const s = String(v ?? ''); return /[;"\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
@@ -1916,13 +2072,19 @@ const SLOT_MUSCLES = {
     document.body.classList.toggle('in-session', !!(a && state.ui.sessionOpen && !sum));
     document.body.classList.toggle('has-mini', !!(a && !state.ui.sessionOpen && !sum));
     root.innerHTML = html;
-    window.scrollTo(0, scrollMem[key] || 0); lastKey = key;
+    window.scrollTo(0, state.ui.toTop ? 0 : scrollMem[key] || 0); state.ui.toTop = false; lastKey = key;
+    if (state.ui.ensure) {
+      // La série à valider reste toujours visible, au-dessus du minuteur.
+      state.ui.ensure = false; const el = root.querySelector('.focus .set.open');
+      if (el) { const r = el.getBoundingClientRect(), over = r.bottom - (window.innerHeight - 100); if (over > 0) window.scrollBy(0, over); }
+    }
     const sh = state.ui.sheet;
     if (sh && sh.focus) { const af = root.querySelector('.sheet input.big-input'); if (af) { try { af.focus({ preventScroll: true }); } catch (_) { /* rien */ } } sh.focus = false; }
     syncWake();
   }
   function tick() {
     const a = active();
+    if (a && Date.now() % 20000 < 260) checkIdle();
     if (a) root.querySelectorAll('[data-live="elapsed"]').forEach((el) => { el.textContent = fmtElapsed(now() - a.startedAt); });
     if (state.rest.endAt) {
       const rem = state.rest.endAt - Date.now();
@@ -1942,10 +2104,11 @@ const SLOT_MUSCLES = {
   // ---------------------------------------------------------------------
   // Actions
   // ---------------------------------------------------------------------
-  function startSession(dayId) {
+  function startSession(dayId, short) {
     if (active()) { state.ui.sessionOpen = true; render(); return; }
     const wk = Math.max(0, Math.min(26, programWeek(now())));
-    D().sessions.push({ id: uid(), day: dayId, week: wk, practice: wk === 0, startedAt: now(), endedAt: null, ex: buildExercises(dayId, wk) });
+    D().sessions.push({ id: uid(), day: dayId, week: wk, practice: wk === 0, short: !!short, startedAt: now(), endedAt: null, ex: buildExercises(dayId, wk, short) });
+    state.ui.fg = null; state.ui.fe = null; state.ui.short = false; state.ui.idleAck = 0;
     state.ui.sessionOpen = true; state.ui.open = {}; state.ui.warmOpen = {}; state.ui.sheet = null; state.ui.pick = null;
     unlockAudio(); commit(); window.scrollTo(0, 0);
   }
@@ -1957,10 +2120,20 @@ const SLOT_MUSCLES = {
     const after = records(e, s).filter((r) => !before.includes(r));
     if (after.length) { vibrate([30, 60, 120]); toast(`Record ${after.join(' + ')} · ${optFor(slot, e.opt).name}`, 'gold'); } else vibrate(25);
     delete state.ui.open[s.ex.indexOf(e)];
+    advance(s, s.ex.indexOf(e)); state.ui.ensure = true;
+  }
+  const lastAct = (s) => Math.max(s.startedAt, ...s.ex.flatMap((e) => e.sets.map((x) => (x.done && x.at) || 0)));
+  function checkIdle() {
+    const s = active(); if (!s || state.ui.sheet) return;
+    const la = lastAct(s); if (now() - Math.max(la, state.ui.idleAck) < 90 * 60000) return;
+    state.ui.idleAck = now(); const any = s.ex.some((e) => workSets(e).length);
+    openSheet({ type: 'confirm', title: 'Séance terminée ?', message: any ? `Dernière série il y a ${fmtMin(now() - la)}. La durée s'arrêtera à cette série.` : `Séance ouverte il y a ${fmtMin(now() - s.startedAt)}, sans aucune série.`, confirm: any ? 'Oui, l\'enregistrer' : 'Oui, la supprimer', cancel: 'Non, je continue' }, { yes: () => {
+      stopRest(); if (any) { finishSession(s); state.ui.summaryId = s.id; } else D().sessions = D().sessions.filter((y) => y.id !== s.id); commit(); window.scrollTo(0, 0); } });
   }
   function finishSession(s) {
+    const la = lastAct(s), idle = now() - la > 30 * 60000 && s.ex.some((e) => workSets(e).length);
     for (const e of s.ex) { e.sets.forEach((x) => { if (!x.done && x.r > 0) { x.done = true; if (x.w == null) x.w = 0; } }); e.sets = e.sets.filter((x) => x.done); }
-    s.endedAt = now();
+    s.endedAt = idle ? la + 2 * 60000 : now();
   }
   function openSetEditor(idx, i) {
     const s = active(); const e = s.ex[idx]; const x = e.sets[i];
@@ -1995,8 +2168,9 @@ const SLOT_MUSCLES = {
     pickDay(d) { state.ui.pick = d.day; render(); },
     closeSheet,
     run(d) { const fn = sheetFns[d.k]; state.ui.sheet = null; sheetFns = {}; if (fn) fn(); else render(); },
-    preview(d) { if (active()) { actions.openSession(); return; } openSheet({ type: 'preview', day: d.day, back: !!d.back }); },
-    start(d) { startSession(d.day); },
+    preview(d) { if (active()) { actions.openSession(); return; } state.ui.short = d.short === '1'; openSheet({ type: 'preview', day: d.day, back: !!d.back }); },
+    start(d) { startSession(d.day, d.short === '1'); },
+    setShort(d) { state.ui.short = d.v === '1'; render(); },
     openSession() { state.ui.sessionOpen = true; state.ui.summaryId = null; render(); window.scrollTo(0, 0); },
     minimize() { state.ui.sessionOpen = false; save(); render(); },
     toggleBoxing() {
@@ -2013,6 +2187,14 @@ const SLOT_MUSCLES = {
         { label: 'Comment le faire', icon: 'info', run: () => openSheet({ type: 'info', title: cur.name, text: cur.cue, why: slot.why }) }], slot.why);
     },
     // Séance
+    goGroup(d) { const s = active(); if (!s) return; const n = groupsOf(s).length; state.ui.fg = clamp(Number(d.g), 0, n - 1); state.ui.fe = null; render(); window.scrollTo(0, 0); },
+    goEx(d) { state.ui.fe = Number(d.e); render(); },
+    later() {
+      const s = active(); const { gs, g } = focusPos(s); const ok = (x) => x.idx.some((i) => left(s.ex[i]));
+      let k = gs.findIndex((x, j) => j > g && ok(x)); if (k < 0) k = gs.findIndex((x, j) => j !== g && ok(x));
+      if (k < 0) { toast('C\'est le dernier exercice'); return; }
+      state.ui.fg = k; state.ui.fe = null; render(); window.scrollTo(0, 0); toast('Tu y reviens avec les numéros en haut');
+    },
     openSet(d) { state.ui.open[d.e] = Number(d.i); render(); },
     adj(d) {
       const s = active(); const e = s.ex[d.e]; const x = e.sets[d.i];
@@ -2029,7 +2211,7 @@ const SLOT_MUSCLES = {
       x.r = r; if (x.w == null) x.w = ph.w ?? 0;
       completeSet(s, e, x); commit();
     },
-    setRir(d) { const s = active(); s.ex[d.e].sets[d.i].rir = Number(d.v); commit(); },
+    setRir(d) { const s = active(); state.ui.ensure = true; s.ex[d.e].sets[d.i].rir = Number(d.v); commit(); },
     editSet(d) { unlockAudio(); openSetEditor(Number(d.e), Number(d.i)); },
     bump(d) {
       const sh = state.ui.sheet; const k = d.f;
@@ -2055,21 +2237,28 @@ const SLOT_MUSCLES = {
         { label: 'Détails, records et historique', icon: 'chart', run: () => actions.openEx({ key: keyOf(e) }) },
         { label: 'Comment le faire', icon: 'info', run: () => openSheet({ type: 'info', title: opt.name, text: opt.cue, why: slot.why }) },
         { label: 'Changer de variante', icon: 'swap', run: () => actions.swapEx(d) },
-        { label: e.note ? 'Modifier la note' : 'Ajouter une note', icon: 'pencil', run: () => openSheet({ type: 'num', kind: 'note', e: Number(d.e), title: 'Note', label: 'Réglage machine, sensation…', v: e.note, steps: [], text: true }) },
+        { label: D().pins[keyOf(e)] ? 'Modifier la note épinglée' : 'Épingler une note', sub: 'Réglage du banc, cran : visible à chaque séance', icon: 'pin', run: () => actions.pinNote({ key: keyOf(e) }) },
+        { label: e.note ? 'Modifier la note du jour' : 'Ajouter une note du jour', icon: 'pencil', run: () => openSheet({ type: 'num', kind: 'note', e: Number(d.e), title: 'Note du jour', label: 'Sensation, douleur…', v: e.note, steps: [], text: true }) },
       ]);
     },
     swapEx(d) {
       const s = active(); const e = s.ex[d.e]; const slot = slotById(e.slot);
-      openMenu('Variante', slot.options.map((o) => ({ label: o.name, sub: EQUIPMENT[eqOf(o.id)].name, icon: o.id === e.opt ? 'check' : 'swap', on: o.id === e.opt, run: () => {
-        if (o.id === e.opt) return render();
-        e.opt = o.id; D().choice[slot.id] = o.id; e.warm = 0; e.sets.forEach((x) => { if (!x.done) { x.w = null; x.r = null; } }); commit();
-      } })), 'Chaque variante garde sa propre progression.');
+      openMenu(d.keep ? 'Changer de variante' : 'Machine prise ?', slot.options.map((o) => ({ label: o.name, sub: `${EQUIPMENT[eqOf(o.id)].name} · ${sugText(suggestion({ ...e, opt: o.id }, s), { ...e, opt: o.id })}`, icon: o.id === e.opt ? 'check' : 'swap', on: o.id === e.opt, run: () => {
+        if (o.id === e.opt) { render(); return; }
+        if (d.keep) D().choice[slot.id] = o.id;
+        const rest = e.sets.filter((x) => !x.done).map(() => ({ r: null, w: null, done: false }));
+        if (e.sets.some((x) => x.done)) { e.sets = e.sets.filter((x) => x.done); s.ex.splice(Number(d.e) + 1, 0, { ...e, opt: o.id, note: '', warm: 0, sets: rest }); state.ui.fe = Number(d.e) + 1; }
+        else { e.opt = o.id; e.warm = 0; e.sets = rest; }
+        state.ui.open = {}; state.ui.warmOpen = {}; commit();
+      } })), d.keep ? 'Devient ta variante par défaut. Chacune garde sa progression.' : 'Pour cette séance seulement. La charge vient de ton historique sur cette variante.');
     },
+    pinNote(d) { openSheet({ type: 'num', kind: 'pin', key: d.key, title: 'Note épinglée', label: 'Banc cran 3, siège 5…', v: D().pins[d.key] || '', steps: [], text: true, focus: true }); },
     restAdd(d) { if (!state.rest.endAt) return; state.rest.endAt += Number(d.s) * 1000; state.rest.duration = Math.max(state.rest.duration + Number(d.s) * 1000, state.rest.endAt - Date.now()); if (state.rest.endAt <= Date.now()) stopRest(); save(); render(); },
     restSkip() { stopRest(); render(); },
     sessionMenu() {
       openMenu('Séance', [
         { label: 'Réduire (continuer à naviguer)', icon: 'down', run: () => actions.minimize() },
+        { label: D().settings.focus !== false ? 'Voir toute la séance en liste' : 'Un exercice à la fois', icon: 'plan', run: () => { D().settings.focus = D().settings.focus === false; commit(); window.scrollTo(0, 0); } },
         { label: 'Abandonner la séance', icon: 'x', danger: true, run: () => openConfirm({ title: 'Abandonner la séance ?', message: 'Elle sera supprimée, sans toucher à ton historique.', confirm: 'Abandonner', danger: true }, () => { const s = active(); D().sessions = D().sessions.filter((y) => y.id !== s.id); stopRest(); commit(); }) },
       ]);
     },
@@ -2086,6 +2275,7 @@ const SLOT_MUSCLES = {
     saveNum() {
       const sh = state.ui.sheet; const raw = (document.getElementById('in-n') || {}).value ?? sh.v; state.ui.sheet = null;
       if (sh.kind === 'note') { const s = active(); if (s) s.ex[sh.e].note = String(raw).trim(); commit(); return; }
+      if (sh.kind === 'pin') { const t = String(raw).trim(); if (t) D().pins[sh.key] = t; else delete D().pins[sh.key]; commit(); toast(t ? 'Note épinglée' : 'Note retirée'); return; }
       const v = parseNum(raw); if (!(v > 0)) { render(); return; }
       const tk = todayKey();
       if (sh.kind === 'weight') {
@@ -2098,8 +2288,11 @@ const SLOT_MUSCLES = {
     june(d) { D().profile.junePhase = d.v; commit(); },
     eqStep(d) { const opts = [0.5, 1, 1.25, 2, 2.5, 5, 10]; const cur = D().settings.steps[d.k]; let i = opts.findIndex((v) => Math.abs(v - cur) < 1e-6); if (i < 0) i = 4; D().settings.steps[d.k] = opts[clamp(i + Number(d.d), 0, opts.length - 1)]; commit(); },
     barW(d) { D().settings.bar = clamp((D().settings.bar || 20) + Number(d.d), 5, 25); commit(); },
+    toggleFocus() { D().settings.focus = D().settings.focus === false; commit(); },
     toggleSound() { D().settings.sound = !D().settings.sound; commit(); },
-    exportJSON() { shareFile(`muscu2027-sauvegarde-${dkey(now())}.json`, 'application/json', JSON.stringify({ app: 'muscu2027', exportedAt: new Date().toISOString(), data: D() }, null, 2)); },
+    laterBackup() { D().backupSnooze = now() + 3 * DAY; commit(); },
+    reloadApp() { flush(); location.reload(); },
+    async exportJSON() { const ok = await shareFile(`muscu2027-sauvegarde-${dkey(now())}.json`, 'application/json', JSON.stringify({ app: 'muscu2027', exportedAt: new Date().toISOString(), data: D() }, null, 2)); if (ok) { D().lastBackup = now(); commit(); } },
     exportCSV,
     importJSON() { const i = document.getElementById('import-file'); if (i) i.click(); },
     eraseAll() { openConfirm({ title: 'Tout effacer ?', message: 'Séances, poids, mesures : tout disparaît. Exporte une sauvegarde avant.', confirm: 'Effacer définitivement', danger: true }, () => { state.data = emptyData(); stopRest(); commit(); toast('Données effacées'); }); },
@@ -2136,7 +2329,7 @@ const SLOT_MUSCLES = {
       if (sh.type === 'set') actions.saveSet(); else if (sh.type === 'num') actions.saveNum();
     }
   });
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); else { tick(); render(); } syncWake(); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); else { tick(); if (!state.ui.sheet) render(); checkIdle(); } syncWake(); });
   window.addEventListener('pagehide', flush);
 
   // ---------------------------------------------------------------------
@@ -2189,17 +2382,27 @@ const SLOT_MUSCLES = {
     if (DEMO) loadDemo(); else await load();
     version += 1;
     if (state.rest.endAt && state.rest.endAt <= Date.now()) stopRest();
-    render(); setInterval(tick, 250);
+    render(); checkIdle(); setInterval(tick, 250);
     try { if (!DEMO && navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (_) { /* rien */ }
   }
+  window.muscuIdle = () => !active() && !state.ui.sheet && !state.ui.page;
+  window.addEventListener('muscu-update', () => { state.ui.update = true; if (!state.ui.sheet && !active()) render(); });
   boot();
 })();
 
 </script>
 <script>
-if ('serviceWorker' in navigator && location.protocol === 'https:') {
-  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  const had = !!navigator.serviceWorker.controller, t0 = Date.now(); let once = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!had || once) return; once = true;
+    if (Date.now() - t0 < 15000 && window.muscuIdle && window.muscuIdle()) location.reload(); else window.dispatchEvent(new Event('muscu-update'));
+  });
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((r) => {
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') r.update().catch(() => {}); });
+  }).catch(() => {}));
 }
 </script>
 </body>
 </html>
+<!-- build:2f341bfc1c -->
