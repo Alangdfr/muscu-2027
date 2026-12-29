@@ -558,6 +558,16 @@ button.glass { text-align: left; width: 100%; color: inherit; font: inherit; }
 .ex.started .tempo, .ex.started .hint.goal small, .ex.started .last { display: none; }
 .ex.started .nogoal { display: none; }
 
+/* ---------- v7 : récap de la semaine ---------- */
+.li.rc { align-items: flex-start; }
+.rc-i { width: 30px; height: 30px; flex: none; border-radius: 50%; display: grid; place-items: center; margin-top: 1px; }
+.rc-i svg { width: 16px; height: 16px; }
+.rc-i.ok { background: rgba(155, 224, 216, 0.18); color: var(--teal); }
+.rc-i.ko { background: rgba(245, 176, 138, 0.18); color: var(--peach); }
+.rc-i.nx { background: rgba(184, 156, 242, 0.2); color: var(--lilac); }
+button.glass.alert { width: 100%; text-align: left; font: inherit; color: inherit; }
+button.glass.alert > svg:last-child { width: 18px; height: 18px; color: var(--faint); }
+
 </style>
 </head>
 <body>
@@ -1502,6 +1512,8 @@ for (const d of DAY_ORDER) for (const [o, [name, m, bw]] of Object.entries(LEGAC
       html += `<section class="glass"><span class="eyebrow">Bilan de mi-mai</span><h3 class="h3">Mini-sèche en juin ?</h3><p class="muted small">${dw == null ? 'Note ton tour de taille dans Stats pour comparer avec janvier.' : `Ton tour de taille : <b class="fg">${signed(dw, ' cm')}</b> depuis janvier.`} Au-delà de 3 à 4 cm, ou si tes abdos ont disparu, une mini-sèche se justifie. Sinon, continue à progresser.</p>
         <div class="fnav"><button class="btn${dw != null && dw > 3.5 ? ' glassy' : ''}" data-action="juneSet" data-v="prise">Je continue</button><button class="btn${dw != null && dw > 3.5 ? '' : ' glassy'}" data-action="juneSet" data-v="seche">Mini-sèche</button></div></section>`;
     }
+    const rw = lastRecap();
+    if (rw && rw > (D().recapSeen || 0)) { const rc = recapOf(rw); html += `<button class="glass alert" data-action="openRecap" data-w="${rw}">${icon('chart')}<p><b>Ton récap de la semaine ${rw}</b><br><span class="muted small">${rc.title} · ${rc.a.n}/3 séances</span></p>${icon('chev')}</button>`; }
     if (backupDue()) html += `<section class="glass alert">${icon('upload')}<p><b>Sauvegarde tes séances</b><br><span class="muted small">Elles ne sont que sur cet iPhone. Enregistre le fichier dans Fichiers ou iCloud.</span></p><div class="stack"><button class="pill solid" data-action="exportJSON">Sauvegarder</button><button class="pill" data-action="laterBackup">Plus tard</button></div></section>`;
     html += daysStrip(tk, 'noop');
     if (pre) {
@@ -1650,6 +1662,8 @@ for (const d of DAY_ORDER) for (const [o, [name, m, bw]] of Object.entries(LEGAC
         <div class="mbars">${bars}</div>
         <p class="muted small">Les exercices secondaires comptent pour une demi-série.</p>
       </section>
+      <p class="section">Récap de la semaine</p>
+      <section class="glass tight">${lastRecap() ? `<button class="li" data-action="openRecap" data-w="${lastRecap()}"><span class="idx ghost">${icon('chart')}</span><div class="txt"><div class="t sm">Semaine ${lastRecap()}</div><div class="s">Ce qui va, ce qui va moins, et la suite</div></div>${icon('chev', 'width:18px;height:18px;color:var(--faint)')}</button>` : '<div class="li"><div class="txt"><div class="s">Le premier arrive dès que tes 3 séances de la semaine 1 sont faites, ou le lundi 11 janvier.</div></div></div>'}</section>
       <p class="section">Journal des séances</p>
       <section class="glass tight">${shown.map(journalRow).join('') || '<div class="li"><div class="txt"><div class="s">Tes séances apparaîtront ici.</div></div></div>'}
         ${journal.length > 6 ? `<button class="add-set" data-action="toggleJournal">${state.ui.allJournal ? 'Réduire' : `Tout voir (${journal.length})`}</button>` : ''}</section>
@@ -1669,6 +1683,129 @@ for (const d of DAY_ORDER) for (const [o, [name, m, bw]] of Object.entries(LEGAC
         <p class="muted small">Au nombril, le matin, une fois par semaine. C'est le garde-fou contre le gras.</p>
         ${waistWarning() ? `<div class="hint">${icon('info')}<p>${esc(waistWarning())}</p></div>` : ''}
       </section>
+    </main>`;
+  }
+
+  // ---------------------------------------------------------------------
+  // Récap de la semaine : bien / moins bien / semaine prochaine
+  // ---------------------------------------------------------------------
+  /** Dernière semaine à analyser : la semaine finie, ou celle en cours dès que les 3 séances sont faites. */
+  function lastRecap() {
+    const cw = programWeek(now()); if (cw < 1) return 0;
+    if (cw > 26) return 26;
+    return distinctDays(sessionsInWeekOf(now())) >= 3 ? cw : cw - 1;
+  }
+  function analyseWeek(w) {
+    const from = weekStartOf(w), to = addDays(from, 7), b = blockFor(w), dl = !!b.deload;
+    const list = completed().filter((s) => s.startedAt >= from.getTime() && s.startedAt < to.getTime()).reverse();
+    const n = distinctDays(list), missing = DAY_ORDER.filter((d) => !list.some((s) => s.day === d));
+    const sets = list.reduce((a, s) => a + sessionSets(s), 0), planned = plannedSets(w), box = boxingInWeekOf(from).length;
+    const vol = list.reduce((a, s) => a + sessionVolume(s), 0), recs = [];
+    const up = [], down = [], miss = [], hard = []; let same = 0, rirN = 0, workN = 0, gap = 0;
+    for (const s of list) for (const e of s.ex) {
+      const ws = workSets(e); if (!ws.length) continue; workN += ws.length;
+      const r = records(e, s); if (r.length) recs.push({ e, r });
+      ws.forEach((x) => { if (x.rir != null) { rirN += 1; gap += Math.min(3, x.rir) - Math.min(3, e.rir); } });
+      if (e.deload) continue;
+      if (missed(e)) miss.push(e);
+      if (slotById(e.slot).compound && ws.filter((x) => x.rir === 0).length >= 2) hard.push(e);
+      const prev = priorOf(e, s).find((h) => !h.e.deload && workSets(h.e).length);
+      if (r.length) up.push({ e, d: 100 });
+      else if (prev) { const k = Math.min(ws.length, workSets(prev.e).length), d = pct(meanE1(e, ws.slice(0, k)), meanE1(prev.e, workSets(prev.e).slice(0, k))); if (d >= 1.5) up.push({ e, d }); else if (d <= -4) down.push({ e, d }); else same += 1; }
+    }
+    // Volume par muscle
+    const mus = Object.keys(MUSCLES).map((m) => {
+      let p = 0, d = 0;
+      for (const day of DAY_ORDER) for (const sl of DAYS[day].slots) p += prescription(sl, w).sets * ((SLOT_MUSCLES[sl.id] || {})[m] || 0);
+      for (const s of list) for (const e of s.ex) d += workSets(e).length * ((SLOT_MUSCLES[e.slot] || {})[m] || 0);
+      return { m, p, d };
+    });
+    const low = mus.filter((x) => x.p && x.d / x.p < 0.7).sort((a, c) => a.d / a.p - c.d / c.p);
+    // Poids : moyenne de la semaine contre celle d'il y a deux semaines (2 pesées minimum à chaque fois)
+    const avgOf = (a) => { const l = D().weights.filter((x) => { const t = fromKey(x.d); return t >= a && t < addDays(a, 7); }); return l.length >= 2 ? l.reduce((q, x) => q + x.kg, 0) / l.length : null; };
+    const wNow = avgOf(from), wOld = avgOf(addDays(from, -14)), rate = wNow != null && wOld != null ? (wNow - wOld) / 2 : null;
+    const dur = list.length ? list.reduce((a, s) => a + s.endedAt - s.startedAt, 0) / list.length : 0;
+    return { w, from, to, b, dl, list, n, missing, sets, planned, box, vol, recs, up, down, same, miss, hard, rirN, workN, gap: rirN ? gap / rirN : 0, low, wNow, rate, dur, live: now() < to.getTime() };
+  }
+  const names = (l, max = 3) => l.slice(0, max).map((x) => exName(x.e || x)).join(', ') + (l.length > max ? ` et ${l.length - max} autre${l.length - max > 1 ? 's' : ''}` : '');
+  function recapOf(w) {
+    const a = analyseWeek(w), good = [], bad = [], next = [], target = targetRate(w);
+    const setPct = a.planned ? Math.round((a.sets / a.planned) * 100) : 0;
+    let title, tone;
+    if (!a.n) { title = 'Semaine blanche'; tone = 'lilac'; }
+    else if (a.n === 1) { title = 'Semaine légère'; tone = 'lilac'; }
+    else if (a.n === 2) { title = 'Semaine correcte'; tone = 'peach'; }
+    else if (a.dl) { title = 'Décharge réussie'; tone = 'teal'; }
+    else if (a.down.length > a.up.length && a.down.length >= 3) { title = 'Complète, mais fatigué'; tone = 'peach'; }
+    else if (setPct < 80) { title = 'Complète, mais écourtée'; tone = 'peach'; }
+    else { title = 'Très bonne semaine'; tone = 'teal'; }
+    // Bien
+    if (a.n === 3) good.push(['Les 3 séances sont faites', 'La régularité est ce qui compte le plus sur 6 mois.']);
+    if (a.n && setPct >= 90) good.push([`${setPct} % des séries prévues`, `${a.sets} sur ${a.planned}.`]);
+    if (a.up.length) good.push([`${plural(a.up.length, 'exercice')} en progrès`, `${names(a.up.sort((x, y) => y.d - x.d))}.${a.recs.length ? ` Dont ${plural(a.recs.length, 'record')}.` : ''}`]);
+    if (a.rate != null && target > 0 && a.rate >= 0.1 && a.rate <= 0.45) good.push(['Ta prise de poids est dans le bon rythme', `${signed(a.rate, ' kg/semaine', f2)} pour ${f2(target)} visés.`]);
+    if (a.box) good.push(['Boxe thaï validée', 'Bon pour le cardio, sans gêner la prise de muscle.']);
+    // Moins bien
+    if (a.missing.length) bad.push([a.n ? `Il manque ${a.missing.length > 1 ? `${a.missing.length} séances` : 'une séance'}` : 'Aucune séance', `${a.missing.map((d) => DAYS[d].name).join(', ')}.`]);
+    if (a.n === 3 && setPct < 80) bad.push([`${setPct} % des séries prévues`, `${a.sets} sur ${a.planned}. Des séances ont été écourtées.`]);
+    if (a.n >= 2 && a.low.length) bad.push(['Muscles pas assez travaillés', `${a.low.slice(0, 4).map((x) => `${MUSCLES[x.m]} (${f1(x.d)}/${f1(x.p)})`).join(', ')}.`]);
+    if (a.miss.length) bad.push([`${plural(a.miss.length, 'exercice')} sous la fourchette de reps`, `${names(a.miss)}.`]);
+    if (a.down.length) bad.push([`${plural(a.down.length, 'exercice')} en baisse`, `${names(a.down.sort((x, y) => x.d - y.d))}. Un jour sans, ça arrive.`]);
+    if (a.workN && a.rirN / a.workN < 0.5) bad.push(['Réserve rarement notée', `${a.rirN} série${a.rirN > 1 ? 's' : ''} sur ${a.workN}. Sans elle, les charges proposées sont moins justes.`]);
+    else if (!a.dl && a.rirN && a.gap >= 0.8) bad.push(['Tu t\'arrêtes trop tôt', 'En moyenne, tu gardes plus de reps en réserve que prévu.']);
+    if (a.hard.length) bad.push(['Échec sur les gros exercices', `${names(a.hard)}. Garde toujours 1 rep de marge dessus.`]);
+    if (a.wNow == null) bad.push(['Pas assez de pesées', 'Il en faut au moins 2 par semaine pour suivre ta prise de poids.']);
+    else if (a.rate != null && target > 0 && a.rate < 0.1) bad.push(['Ton poids ne monte pas assez', `${signed(a.rate, ' kg/semaine', f2)} pour ${f2(target)} visés.`]);
+    else if (a.rate != null && target > 0 && a.rate > 0.45) bad.push(['Ton poids monte vite', `${signed(a.rate, ' kg/semaine', f2)} pour ${f2(target)} visés : une partie sera du gras.`]);
+    if (a.dur > 75 * 60000) bad.push(['Séances trop longues', `${fmtMin(a.dur)} en moyenne pour 1 h 10 maximum.`]);
+    // Semaine prochaine
+    let loads = [];
+    if (w < 26) {
+      const nb = blockFor(w + 1), r = nb.deload ? 4 : rirFor(w + 1, null), start = weekStartOf(w + 1).getTime() + 3600000;
+      if (nb.deload) next.push(['Semaine de décharge', 'Moitié des séries, charges −10 %. Ne compense pas : c\'est là que tu récupères.']);
+      else if (nb.id !== a.b.id) next.push([`Nouveau bloc : ${nb.name}`, nb.goal]);
+      else next.push([`${nb.name}, ${r === 0 ? 'jusqu\'à l\'échec sur les isolations' : `${plural(r, 'rep')} en réserve`}`, r < rirFor(w, null) ? 'Un cran plus dur que cette semaine.' : 'Même effort que cette semaine.']);
+      if (a.missing.length) next.push([`Commence par ${DAYS[a.missing[0]].name}`, a.n ? 'C\'est la séance qui a manqué. Ne la rajoute pas en plus des 3.' : 'Reprends normalement, sans doubler les séances.']);
+      if (!a.missing.length && a.low.length) next.push([`Termine tes séances : ${MUSCLES[a.low[0].m].toLowerCase()}`, 'Si tu manques de temps, prends la version courte dès le départ plutôt que de couper la fin.']);
+      if (!nb.deload && a.down.length >= 3) next.push(['Dors et mange avant d\'en rajouter', 'Plusieurs exercices baissent ensemble : c\'est plutôt de la fatigue qu\'une perte de force.']);
+      if (!nb.deload && a.rirN && a.gap >= 0.8) next.push(['Pousse un peu plus chaque série', `Arrête-toi quand il te reste vraiment ${r <= 1 ? '1 rep' : `${r} reps`}, pas avant.`]);
+      if (a.rate != null && target > 0 && a.rate < 0.1) next.push(['Mange un peu plus chaque jour', 'Ajoute une collation facile, comme un shake lait, whey et beurre de cacahuète, puis regarde ton poids dans deux semaines.']);
+      if (a.rate != null && target > 0 && a.rate > 0.45) next.push(['Mange légèrement moins', 'Retire une petite collation et regarde ton poids dans deux semaines.']);
+      if (a.wNow == null) next.push(['Pèse-toi 2 ou 3 matins', 'À jeun, dans Stats.']);
+      if (a.dur > 75 * 60000) next.push(['Surveille les repos', 'Lance la série suivante dès le bip.']);
+      if (!a.box) next.push(['Place ta boxe thaï', 'N\'importe quel jour sauf la veille des jambes.']);
+      const seen = new Set(a.list.flatMap((s) => s.ex.filter((e) => workSets(e).length).map(keyOf)));
+      const fake = { id: 'recap', week: w + 1, practice: false, startedAt: start };
+      const rank = { lower: 0, assist: 0, up: 1, easy: 1, addset: 1, back: 2, recalc: 3, extend: 4 };
+      if (!nb.deload) loads = DAY_ORDER.flatMap((d) => buildExercises(d, w + 1)).filter((e) => seen.has(keyOf(e))).map((e) => ({ e, sug: suggestion(e, fake), flat: plateau(e, fake) })).filter((x) => x.sug.kind in rank || x.flat).sort((x, y) => (x.flat ? 0 : rank[x.sug.kind]) - (y.flat ? 0 : rank[y.sug.kind]));
+    }
+    if (w === 26) next.push(['Le programme est terminé', 'Prends quelques jours de repos, puis compare tes charges de juin à celles de janvier dans Stats.']);
+    if (a.n && !bad.length) bad.push(['Rien à signaler', 'Continue comme ça.']);
+    return { a, title, tone, setPct, good, bad, next, loads };
+  }
+  function recapText(w) {
+    const { a, title, setPct, good, bad, next, loads } = recapOf(w), l = (x) => `- ${x[0]} : ${x[1]}`;
+    return [`Récap muscu, semaine ${w} (${fmtShort(a.from)} au ${fmtShort(w === 26 ? fromKey('2027-06-30') : addDays(a.from, 6))}, bloc ${a.b.name}) : ${title}`,
+      `Séances ${a.n}/3, séries ${a.sets}/${a.planned} (${setPct} %), tonnage ${f1(a.vol / 1000)} t, boxe ${a.box ? 'oui' : 'non'}, poids moyen ${a.wNow ? `${f1(a.wNow)} kg` : 'inconnu'}${a.rate != null ? ` (${signed(a.rate, ' kg/semaine', f2)})` : ''}`,
+      '', 'Bien', ...good.map(l), '', 'Moins bien', ...bad.map(l), '', 'Semaine prochaine', ...next.map(l), ...loads.map((x) => `- ${exName(x.e)} : ${sugText(x.sug, x.e)}${x.flat ? ' (stagne)' : ''}`), '', 'Détail (reps en réserve entre parenthèses)',
+      ...a.list.flatMap((s) => [`${DAYS[s.day].name}, ${fmtLong(s.startedAt)}, ${fmtMin(s.endedAt - s.startedAt)}`, ...s.ex.filter((e) => workSets(e).length).map((e) => `  ${exName(e)} [${e.lo}-${e.hi}, réserve visée ${e.rir}] : ${workSets(e).map((x) => `${setTxt(e, x)}${x.rir != null ? ` (${x.rir === 3 ? '3+' : x.rir})` : ''}`).join(', ')}${e.note ? ` | note : ${e.note}` : ''}`)])].join('\n');
+  }
+  function viewRecap(w) {
+    const { a, title, tone, setPct, good, bad, next, loads } = recapOf(w), last = lastRecap();
+    const block = (t, ic, cls, rows) => (rows.length ? `<p class="section">${t}</p><section class="glass tight">${rows.map(([x, y]) => `<div class="li rc"><span class="rc-i ${cls}">${icon(ic)}</span><div class="txt"><div class="t sm">${esc(x)}</div><div class="s">${esc(y)}</div></div></div>`).join('')}</section>` : '');
+    return `<main class="page">
+      <div class="navbar"><button class="orb" data-action="closePage" aria-label="Retour">${icon('back')}</button><h1>Récap semaine ${w}<span class="sub">${esc(fmtShort(a.from))} → ${esc(fmtShort(w === 26 ? fromKey('2027-06-30') : addDays(a.from, 6)))}</span></h1><span></span></div>
+      <section class="aurora-card ${tone}">
+        <div class="row"><span class="eyebrow ink">${esc(a.b.name)}</span>${a.live ? '<span class="pill dark">Semaine en cours</span>' : ''}</div>
+        <h2 class="hero-t ink">${title}</h2>
+        <div class="tiles four ink"><div><b>${a.n}/3</b><span>séances</span></div><div><b>${setPct} %</b><span>des séries</span></div><div><b>${a.up.length}</b><span>progrès</span></div><div><b>${a.recs.length}</b><span>record${a.recs.length > 1 ? 's' : ''}</span></div></div>
+      </section>
+      ${block('Ce qui est bien', 'check', 'ok', good)}
+      ${(bad[0] && bad[0][0] === 'Rien à signaler' ? block('Ce qui est moins bien', 'check', 'ok', bad) : block('Ce qui est moins bien', 'info', 'ko', bad))}
+      ${block('La semaine prochaine', 'target', 'nx', next)}
+      ${loads.length ? `<p class="section">Tes charges à changer</p><section class="glass tight">${loads.slice(0, 8).map(({ e, sug, flat }) => `<button class="li" data-action="openEx" data-key="${esc(keyOf(e))}"><div class="txt"><div class="t sm">${esc(exName(e))}</div><div class="s">${esc(flat ? 'Stagne depuis 4 séances : essaie une autre variante.' : sugWhy(sug, e))}</div></div><div class="end"><b class="tg">${esc(sugText(sug, e))}</b></div></button>`).join('')}</section>${loads.length > 8 ? `<p class="foot">Et ${loads.length - 8} autres, affichées pendant tes séances.</p>` : ''}` : ''}
+      <button class="btn glassy" data-action="copyRecap" data-w="${w}">${icon('copy')}Copier pour Claude</button>
+      <div class="fnav"><button class="btn glassy" data-action="openRecap" data-w="${w - 1}" ${w <= 1 ? 'disabled' : ''}>${icon('back')}Semaine ${Math.max(1, w - 1)}</button><button class="btn glassy" data-action="openRecap" data-w="${w + 1}" ${w >= last ? 'disabled' : ''}>Semaine ${Math.min(26, w + 1)}${icon('chev')}</button></div>
     </main>`;
   }
 
@@ -2097,6 +2234,7 @@ for (const d of DAY_ORDER) for (const [o, [name, m, bw]] of Object.entries(LEGAC
     if (sum) html = viewSummary(sum);
     else if (a && state.ui.sessionOpen) html = viewSession(a);
     else if (state.ui.page === 'settings') html = viewSettings();
+    else if (state.ui.page === 'recap' && state.ui.recW) html = viewRecap(state.ui.recW);
     else if (state.ui.page === 'ex' && state.ui.exKey) html = viewExercise(state.ui.exKey);
     else {
       const t = state.ui.tab;
@@ -2186,10 +2324,21 @@ for (const d of DAY_ORDER) for (const [o, [name, m, bw]] of Object.entries(LEGAC
     tab(d) { state.ui.tab = d.tab; state.ui.page = null; render(); window.scrollTo(0, 0); },
     openSettings() { state.ui.page = 'settings'; render(); window.scrollTo(0, 0); },
     closePage() {
+      if (state.ui.page === 'ex' && state.ui.exRecap) { state.ui.exRecap = false; state.ui.page = 'recap'; render(); return; }
       const back = state.ui.page === 'ex' && state.ui.exFromSession && active();
       state.ui.page = null; state.ui.exFromSession = false; if (back) state.ui.sessionOpen = true; render();
     },
+    openRecap(d) {
+      const w = clamp(Number(d.w), 1, Math.max(1, lastRecap())); state.ui.page = 'recap'; state.ui.recW = w;
+      if (w > (D().recapSeen || 0)) { D().recapSeen = w; commit(); } else render();
+      window.scrollTo(0, 0);
+    },
+    async copyRecap(d) {
+      const t = recapText(Number(d.w));
+      try { await navigator.clipboard.writeText(t); toast('Copié : colle-le dans Claude'); } catch (_) { try { await navigator.share({ text: t }); } catch (e) { if (!e || e.name !== 'AbortError') toast('Copie impossible ici'); } }
+    },
     openEx(d) {
+      state.ui.exRecap = state.ui.page === 'recap';
       state.ui.sheet = null; sheetFns = {};
       if (active() && state.ui.sessionOpen) { state.ui.sessionOpen = false; state.ui.exFromSession = true; }
       if (state.ui.summaryId) state.ui.summaryId = null;
@@ -2442,4 +2591,4 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 </script>
 </body>
 </html>
-<!-- build:15c2dee17c -->
+<!-- build:0c60c8a76f -->
