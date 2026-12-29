@@ -1,10 +1,10 @@
 // Hors ligne : réponse immédiate depuis le cache, mise à jour en arrière-plan.
-const CACHE = 'muscu2027-0c60c8a76f';
+const CACHE = 'muscu2027-2e18685a64';
 const ASSETS = ['./manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 // L'installation n'aboutit que si GitHub sert bien cette version : jamais de mélange ancien/nouveau.
 self.addEventListener('install', (e) => { e.waitUntil((async () => {
-  const res = await fetch('./index.html?v=0c60c8a76f', { cache: 'reload' }); const html = await res.text();
-  if (!html.includes('build:0c60c8a76f')) throw new Error('version pas encore en ligne');
+  const res = await fetch('./index.html?v=2e18685a64', { cache: 'reload' }); const html = await res.text();
+  if (!html.includes('build:2e18685a64')) throw new Error('version pas encore en ligne');
   const c = await caches.open(CACHE); const page = () => new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
   await c.addAll(ASSETS.map((u) => new Request(u, { cache: 'reload' })));
   await c.put('./index.html', page()); await c.put('./', page()); await self.skipWaiting();

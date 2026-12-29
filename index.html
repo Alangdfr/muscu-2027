@@ -568,6 +568,18 @@ button.glass { text-align: left; width: 100%; color: inherit; font: inherit; }
 button.glass.alert { width: 100%; text-align: left; font: inherit; color: inherit; }
 button.glass.alert > svg:last-child { width: 18px; height: 18px; color: var(--faint); }
 
+/* ---------- v8 : demander l'avis de Claude ---------- */
+.ask { display: grid; gap: 14px; }
+.ask-s { display: flex; gap: 12px; align-items: flex-start; }
+.ask-s + .btn, .ask-s + a.btn { margin-bottom: 4px; }
+.ask-s b { font-size: 16px; font-weight: 600; }
+.ask-s p { margin: 2px 0 0; font-size: 14px; line-height: 1.4; color: var(--muted); }
+.ask-n { width: 30px; height: 30px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 15px; font-weight: 650; background: rgba(184, 156, 242, 0.2); color: var(--lilac); }
+.ask-n svg { width: 16px; height: 16px; }
+.ask-s.done .ask-n { background: rgba(155, 224, 216, 0.18); color: var(--teal); }
+.ask-s.off { opacity: .6; }
+a.btn { text-decoration: none; }
+
 </style>
 </head>
 <body>
@@ -1513,7 +1525,7 @@ for (const d of DAY_ORDER) for (const [o, [name, m, bw]] of Object.entries(LEGAC
         <div class="fnav"><button class="btn${dw != null && dw > 3.5 ? ' glassy' : ''}" data-action="juneSet" data-v="prise">Je continue</button><button class="btn${dw != null && dw > 3.5 ? '' : ' glassy'}" data-action="juneSet" data-v="seche">Mini-sèche</button></div></section>`;
     }
     const rw = lastRecap();
-    if (rw && rw > (D().recapSeen || 0)) { const rc = recapOf(rw); html += `<button class="glass alert" data-action="openRecap" data-w="${rw}">${icon('chart')}<p><b>Ton récap de la semaine ${rw}</b><br><span class="muted small">${rc.title} · ${rc.a.n}/3 séances</span></p>${icon('chev')}</button>`; }
+    if (rw && rw > (D().recapSeen || 0)) { const rc = recapOf(rw); html += `<button class="glass alert" data-action="openRecap" data-w="${rw}">${icon('chart')}<p><b>Ton récap de la semaine ${rw}</b><br><span class="muted small">${rc.title} · ${rc.a.n}/3 séances. Ouvre-le pour avoir l'avis de Claude.</span></p>${icon('chev')}</button>`; }
     if (backupDue()) html += `<section class="glass alert">${icon('upload')}<p><b>Sauvegarde tes séances</b><br><span class="muted small">Elles ne sont que sur cet iPhone. Enregistre le fichier dans Fichiers ou iCloud.</span></p><div class="stack"><button class="pill solid" data-action="exportJSON">Sauvegarder</button><button class="pill" data-action="laterBackup">Plus tard</button></div></section>`;
     html += daysStrip(tk, 'noop');
     if (pre) {
@@ -1663,7 +1675,7 @@ for (const d of DAY_ORDER) for (const [o, [name, m, bw]] of Object.entries(LEGAC
         <p class="muted small">Les exercices secondaires comptent pour une demi-série.</p>
       </section>
       <p class="section">Récap de la semaine</p>
-      <section class="glass tight">${lastRecap() ? `<button class="li" data-action="openRecap" data-w="${lastRecap()}"><span class="idx ghost">${icon('chart')}</span><div class="txt"><div class="t sm">Semaine ${lastRecap()}</div><div class="s">Ce qui va, ce qui va moins, et la suite</div></div>${icon('chev', 'width:18px;height:18px;color:var(--faint)')}</button>` : '<div class="li"><div class="txt"><div class="s">Le premier arrive dès que tes 3 séances de la semaine 1 sont faites, ou le lundi 11 janvier.</div></div></div>'}</section>
+      <section class="glass tight">${lastRecap() ? `<button class="li" data-action="openRecap" data-w="${lastRecap()}"><span class="idx ghost">${icon('chart')}</span><div class="txt"><div class="t sm">Semaine ${lastRecap()}</div><div class="s">Le bilan, la suite et l’avis de Claude</div></div>${icon('chev', 'width:18px;height:18px;color:var(--faint)')}</button>` : '<div class="li"><div class="txt"><div class="s">Le premier arrive dès que tes 3 séances de la semaine 1 sont faites, ou le lundi 11 janvier.</div></div></div>'}</section>
       <p class="section">Journal des séances</p>
       <section class="glass tight">${shown.map(journalRow).join('') || '<div class="li"><div class="txt"><div class="s">Tes séances apparaîtront ici.</div></div></div>'}
         ${journal.length > 6 ? `<button class="add-set" data-action="toggleJournal">${state.ui.allJournal ? 'Réduire' : `Tout voir (${journal.length})`}</button>` : ''}</section>
@@ -1785,10 +1797,24 @@ for (const d of DAY_ORDER) for (const [o, [name, m, bw]] of Object.entries(LEGAC
   }
   function recapText(w) {
     const { a, title, setPct, good, bad, next, loads } = recapOf(w), l = (x) => `- ${x[0]} : ${x[1]}`;
-    return [`Récap muscu, semaine ${w} (${fmtShort(a.from)} au ${fmtShort(w === 26 ? fromKey('2027-06-30') : addDays(a.from, 6))}, bloc ${a.b.name}) : ${title}`,
+    const p = D().profile, tw = targetRate(w);
+    return ['Voici ma semaine de musculation, exportée de mon app Muscu 2027. Analyse-la et réponds en français, simplement :', '1. Ce qui est bien', '2. Ce qui est moins bien, et pourquoi', '3. Ce que je dois faire la semaine prochaine : charges, reps, exercices à changer', 'Dis-moi aussi si tu n\'es pas d\'accord avec les conseils calculés par l\'app.', '',
+      `Contexte : programme du 4 janvier au 30 juin 2027, départ à ${f1(p.startWeight)} kg. Objectif : prendre du muscle et paraître athlétique, haut du corps en priorité. Rythme visé cette semaine : ${signed(tw, ' kg/semaine', f2)}. 3 séances par semaine de 1 h 10 maximum (${DAY_ORDER.map((d) => DAYS[d].name).join(' ; ')}) et 1 boxe thaï. Pas de dips ni de développé militaire.`, '',
+      `Récap muscu, semaine ${w} (${fmtShort(a.from)} au ${fmtShort(w === 26 ? fromKey('2027-06-30') : addDays(a.from, 6))}, bloc ${a.b.name}) : ${title}`,
       `Séances ${a.n}/3, séries ${a.sets}/${a.planned} (${setPct} %), tonnage ${f1(a.vol / 1000)} t, boxe ${a.box ? 'oui' : 'non'}, poids moyen ${a.wNow ? `${f1(a.wNow)} kg` : 'inconnu'}${a.rate != null ? ` (${signed(a.rate, ' kg/semaine', f2)})` : ''}`,
       '', 'Bien', ...good.map(l), '', 'Moins bien', ...bad.map(l), '', 'Semaine prochaine', ...next.map(l), ...loads.map((x) => `- ${exName(x.e)} : ${sugText(x.sug, x.e)}${x.flat ? ' (stagne)' : ''}`), '', 'Détail (reps en réserve entre parenthèses)',
       ...a.list.flatMap((s) => [`${DAYS[s.day].name}, ${fmtLong(s.startedAt)}, ${fmtMin(s.endedAt - s.startedAt)}`, ...s.ex.filter((e) => workSets(e).length).map((e) => `  ${exName(e)} [${e.lo}-${e.hi}, réserve visée ${e.rir}] : ${workSets(e).map((x) => `${setTxt(e, x)}${x.rir != null ? ` (${x.rir === 3 ? '3+' : x.rir})` : ''}`).join(', ')}${e.note ? ` | note : ${e.note}` : ''}`)])].join('\n');
+  }
+  /** Deux étapes : copier la semaine, puis la coller dans Claude. */
+  function askClaude(w) {
+    const done = state.ui.copiedW === w;
+    return `<p class="section">L'avis de Claude sur ta semaine</p>
+      <section class="glass ask">
+        <div class="ask-s ${done ? 'done' : ''}"><span class="ask-n">${done ? icon('check') : 1}</span><div><b>${done ? 'Ta semaine est copiée' : 'Copie ta semaine'}</b><p>${done ? 'Séances, charges, reps et notes sont prêtes à coller.' : 'Toutes tes séances, avec la question déjà écrite.'}</p></div></div>
+        <button class="btn ${done ? 'glassy sm' : ''}" data-action="copyRecap" data-w="${w}">${icon('copy')}${done ? 'Copier à nouveau' : `Copier la semaine ${w}`}</button>
+        <div class="ask-s ${done ? '' : 'off'}"><span class="ask-n">2</span><div><b>Colle-la dans Claude</b><p>Appui long dans le message, « Coller », puis envoie.</p></div></div>
+        <a class="btn ${done ? '' : 'glassy sm'}" href="https://claude.ai/" target="_blank" rel="noopener">Ouvrir Claude${icon('up')}</a>
+      </section>`;
   }
   function viewRecap(w) {
     const { a, title, tone, setPct, good, bad, next, loads } = recapOf(w), last = lastRecap();
@@ -1800,11 +1826,11 @@ for (const d of DAY_ORDER) for (const [o, [name, m, bw]] of Object.entries(LEGAC
         <h2 class="hero-t ink">${title}</h2>
         <div class="tiles four ink"><div><b>${a.n}/3</b><span>séances</span></div><div><b>${setPct} %</b><span>des séries</span></div><div><b>${a.up.length}</b><span>progrès</span></div><div><b>${a.recs.length}</b><span>record${a.recs.length > 1 ? 's' : ''}</span></div></div>
       </section>
+      ${askClaude(w)}
       ${block('Ce qui est bien', 'check', 'ok', good)}
       ${(bad[0] && bad[0][0] === 'Rien à signaler' ? block('Ce qui est moins bien', 'check', 'ok', bad) : block('Ce qui est moins bien', 'info', 'ko', bad))}
       ${block('La semaine prochaine', 'target', 'nx', next)}
       ${loads.length ? `<p class="section">Tes charges à changer</p><section class="glass tight">${loads.slice(0, 8).map(({ e, sug, flat }) => `<button class="li" data-action="openEx" data-key="${esc(keyOf(e))}"><div class="txt"><div class="t sm">${esc(exName(e))}</div><div class="s">${esc(flat ? 'Stagne depuis 4 séances : essaie une autre variante.' : sugWhy(sug, e))}</div></div><div class="end"><b class="tg">${esc(sugText(sug, e))}</b></div></button>`).join('')}</section>${loads.length > 8 ? `<p class="foot">Et ${loads.length - 8} autres, affichées pendant tes séances.</p>` : ''}` : ''}
-      <button class="btn glassy" data-action="copyRecap" data-w="${w}">${icon('copy')}Copier pour Claude</button>
       <div class="fnav"><button class="btn glassy" data-action="openRecap" data-w="${w - 1}" ${w <= 1 ? 'disabled' : ''}>${icon('back')}Semaine ${Math.max(1, w - 1)}</button><button class="btn glassy" data-action="openRecap" data-w="${w + 1}" ${w >= last ? 'disabled' : ''}>Semaine ${Math.min(26, w + 1)}${icon('chev')}</button></div>
     </main>`;
   }
@@ -2335,7 +2361,7 @@ for (const d of DAY_ORDER) for (const [o, [name, m, bw]] of Object.entries(LEGAC
     },
     async copyRecap(d) {
       const t = recapText(Number(d.w));
-      try { await navigator.clipboard.writeText(t); toast('Copié : colle-le dans Claude'); } catch (_) { try { await navigator.share({ text: t }); } catch (e) { if (!e || e.name !== 'AbortError') toast('Copie impossible ici'); } }
+      try { await navigator.clipboard.writeText(t); state.ui.copiedW = Number(d.w); render(); toast('Copié. Maintenant, ouvre Claude'); } catch (_) { try { await navigator.share({ text: t }); } catch (e) { if (!e || e.name !== 'AbortError') toast('Copie impossible ici'); } }
     },
     openEx(d) {
       state.ui.exRecap = state.ui.page === 'recap';
@@ -2591,4 +2617,4 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 </script>
 </body>
 </html>
-<!-- build:0c60c8a76f -->
+<!-- build:2e18685a64 -->
