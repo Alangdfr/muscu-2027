@@ -567,7 +567,7 @@ button.glass { text-align: left; width: 100%; color: inherit; font: inherit; }
 <script>
 /* =====================================================================
    PROGRAMME 2027 — lundi 4 janvier → 30 juin
-   3 séances/semaine (Dos·Biceps, Pecs·Triceps, Jambes·Épaules) + 1 boxe thaï.
+   3 séances/semaine (Dos·Biceps, Pecs·Triceps, Jambes·Haut du corps) + 1 boxe thaï.
 
    Choix fondés sur la recherche :
    - Volume : la prise de muscle augmente avec les séries hebdomadaires, avec des
@@ -593,17 +593,17 @@ const BLOCKS = [
   { id: 'dl1', name: 'Décharge', from: 6, to: 6, rir: [4], deload: true, tone: 'ghost',
     goal: 'Moitié des séries, charges −10 %. On récupère pour mieux repartir.' },
   { id: 'vol', name: 'Volume', from: 7, to: 11, rir: [2, 2, 1, 1, 0], tone: 'lav',
-    goal: '+1 série sur les exercices clés. C\'est le bloc qui construit le plus.' },
+    goal: '+1 série sur les gros exercices du haut du corps. C\'est le bloc qui construit le plus.' },
   { id: 'dl2', name: 'Décharge', from: 12, to: 12, rir: [4], deload: true, tone: 'ghost',
     goal: 'Récupération active avant le bloc lourd.' },
   { id: 'int', name: 'Intensité', from: 13, to: 17, rir: [2, 1, 1, 0, 0], tone: 'peach',
-    goal: 'Polyarticulaires plus lourds (5–8 reps). La force gagnée sert le volume suivant.' },
+    goal: 'Gros exercices plus lourds (5–8 ou 6–10 reps). La force gagnée sert le volume suivant.' },
   { id: 'dl3', name: 'Décharge', from: 18, to: 18, rir: [4], deload: true, tone: 'ghost',
     goal: 'Dernière décharge avant le pic.' },
   { id: 'pic', name: 'Pic', from: 19, to: 22, rir: [1, 1, 0, 0], tone: 'lav',
-    goal: 'Volume maximal + partielles en étirement sur les isolations. On pousse fort.' },
-  { id: 'def', name: 'Définition', from: 23, to: 26, rir: [1, 1, 1, 1], tone: 'mint',
-    goal: 'Phase de juin : on garde l\'intensité et les charges pour faire ressortir le muscle.' },
+    goal: 'Volume et effort au plus haut. C\'est là que tu pousses le plus fort.' },
+  { id: 'def', name: 'Finition', from: 23, to: 26, rir: [1, 1, 1, 1], tone: 'mint',
+    goal: 'Tu continues à progresser, ou mini-sèche si le bilan de mi-mai le demande.' },
 ];
 
 /**
@@ -614,175 +614,174 @@ const BLOCKS = [
 const DAYS = {
   A: {
     id: 'A', name: 'Dos · Biceps', short: 'Dos', tone: 'lav',
-    focus: 'Largeur du dos (V), épaisseur, arrière d\'épaule, biceps, mollets et abdos',
+    focus: 'Largeur et épaisseur du dos, arrière d\'épaule, biceps, abdos',
     slots: [
-      { id: 'A1', group: 'Dos — largeur', sets: 3, reps: [6, 10], heavy: [5, 8], rest: 150, compound: true, grow: true, inc: 2.5,
+      { id: 'A1', group: 'Dos — largeur', sets: 2, reps: [4, 8], rest: 150, compound: true, addAt: 8, rir: 1, 
         options: [
-          { id: 'traction', name: 'Tractions', bw: true, cue: 'Prise un peu plus large que les épaules. Descends bras tendus, tire les coudes vers les hanches. Ajoute du lest au-delà de 10 reps.' },
+          { id: 'traction', name: 'Tractions', bw: true, cue: 'Prise un peu plus large que les épaules. Descends bras tendus, tire les coudes vers les hanches. Vise 4 à 6 reps au début.' },
+          { id: 'traction-elast', name: 'Tractions assistées (élastique)', bw: true, cue: 'Même mouvement avec un élastique sous les genoux. Dès que tu fais 2 × 8, repasse aux tractions normales.' },
+        ],
+        why: 'Le meilleur départ quand tu es frais. À 2 × 8, l\'app ajoute une troisième série avant d\'ajouter du lest.' },
+      { id: 'A2', group: 'Dos — largeur', sets: 2, reps: [8, 12], rest: 120, compound: true, grow: true, 
+        options: [
           { id: 'tirage-large', name: 'Tirage vertical prise large', cue: 'Buste légèrement incliné, barre au haut de la poitrine, contrôle la remontée jusqu\'à l\'étirement complet.' },
           { id: 'tirage-neutre', name: 'Tirage vertical prise neutre', cue: 'Coudes près du corps, poitrine haute, étirement complet en haut.' },
         ],
-        why: 'Le grand dorsal donne la largeur et le « V ». Priorité esthétique n°1.' },
-      { id: 'A2', group: 'Dos — épaisseur', sets: 3, reps: [8, 12], heavy: [6, 10], rest: 120, compound: true, grow: true, inc: 2,
+        why: 'Prend le relais des tractions avec une charge réglable : assez de séries sans finir à 2 reps.' },
+      { id: 'A3', group: 'Dos — épaisseur', sets: 3, reps: [8, 12], heavy: [6, 10], rest: 120, compound: true, grow: true, 
         options: [
-          { id: 'row-appuye', name: 'Rowing buste appuyé (haltères)', cue: 'Poitrine sur banc incliné à 30–45°. Bras tendus en bas, coudes à 45°, serre les omoplates en haut.' },
-          { id: 'row-machine', name: 'Rowing machine prise neutre', cue: 'Poitrine contre l\'appui, étirement complet devant, tire vers le nombril.' },
+          { id: 'row-machine', name: 'Rowing machine (buste appuyé)', cue: 'Poitrine contre l\'appui. Laisse les bras se tendre complètement devant, puis tire vers le nombril en serrant les omoplates.' },
           { id: 'row-tbar', name: 'Rowing T-bar appuyé', cue: 'Buste appuyé, pas d\'élan. Charge qui permet un étirement complet.' },
         ],
         why: 'Le buste appuyé supprime la triche et la fatigue lombaire : tout le travail va au dos.' },
-      { id: 'A3', group: 'Dos — étirement', sets: 3, reps: [10, 15], rest: 90, inc: 2.5,
+      { id: 'A4', group: 'Dos — étirement', sets: 3, reps: [10, 15], rest: 90, 
         options: [
+          { id: 'tirage-uni', name: 'Tirage à un bras, poulie', cue: 'À genou ou assis, un bras à la fois. Étirement maximal en haut, coude vers la hanche.' },
           { id: 'pullover', name: 'Pull-over poulie haute (corde)', cue: 'Bras presque tendus, hanches en arrière, laisse les bras monter jusqu\'à l\'étirement des dorsaux.' },
-          { id: 'tirage-uni', name: 'Tirage unilatéral à genou', cue: 'Un bras, étirement maximal en haut, coude vers la hanche.' },
         ],
-        why: 'Travail du grand dorsal en position étirée, là où la croissance semble la plus forte.' },
-      { id: 'A4', pair: 'A4', role: 'a', group: 'Épaules — latéral', sets: 3, reps: [12, 20], rest: 15, inc: 1,
+        why: 'Grand dorsal en grande amplitude, un côté à la fois.' },
+      { id: 'A5a', pair: 'A5', role: 'a', group: 'Épaules — latéral', sets: 3, reps: [12, 20], rest: 15, 
         options: [
           { id: 'lat-poulie', name: 'Élévations latérales poulie', cue: 'Câble derrière le corps, bras légèrement fléchi, monte jusqu\'à l\'horizontale sans hausser les épaules.' },
-          { id: 'lat-halt', name: 'Élévations latérales haltères', cue: 'Buste légèrement penché, monte en « versant la bouteille » vers l\'extérieur.' },
+          { id: 'lat-halt', name: 'Élévations latérales haltères', cue: 'Buste légèrement penché, bras presque tendus, monte jusqu\'à l\'horizontale sans élan.' },
         ],
-        why: 'Deltoïde latéral = carrure. Travaillé aux 3 séances car il récupère vite.' },
-      { id: 'A4b', pair: 'A4', role: 'b', group: 'Épaules — arrière', sets: 3, reps: [12, 20], rest: 90, inc: 2.5,
+        why: 'La carrure se joue ici. Poulie et haltères se valent (Larsen 2025) : prends ce qui est libre.' },
+      { id: 'A5b', pair: 'A5', role: 'b', group: 'Épaules — arrière', sets: 3, reps: [12, 20], rest: 90, 
         options: [
           { id: 'facepull', name: 'Face pull (corde)', cue: 'Poulie à hauteur des yeux, tire vers le front en écartant la corde, coudes hauts.' },
           { id: 'oiseau-poulie', name: 'Oiseau poulie (croisé)', cue: 'Câbles croisés, bras presque tendus, ouvre vers l\'arrière.' },
         ],
         why: 'L\'arrière d\'épaule complète le rond de l\'épaule et la posture.' },
-      { id: 'A5', pair: 'A5', role: 'a', group: 'Biceps — étirement', sets: 3, reps: [8, 12], rest: 15, inc: 1,
+      { id: 'A6a', pair: 'A6', role: 'a', group: 'Biceps — haut du bras', sets: 3, reps: [8, 12], rest: 15, 
         options: [
           { id: 'curl-incline', name: 'Curl incliné haltères', cue: 'Banc à 45–60°, bras pendants derrière le corps : étirement maximal en bas, pas d\'élan.' },
           { id: 'curl-bayesian', name: 'Curl poulie dos à la poulie', cue: 'Câble derrière toi, coude en arrière du buste : étirement complet.' },
         ],
-        why: 'Curl en position étirée : stimulus plus fort sur le biceps.' },
-      { id: 'A5b', pair: 'A5', role: 'b', group: 'Biceps — brachial', sets: 2, reps: [10, 15], rest: 75, inc: 1,
+        why: 'Le curl incliné développe plus le haut du biceps (Kassiano 2025).' },
+      { id: 'A6b', pair: 'A6', role: 'b', group: 'Biceps — bas du bras', sets: 3, reps: [10, 15], rest: 75, 
         options: [
+          { id: 'pupitre', name: 'Curl pupitre (EZ ou machine)', cue: 'Descends jusqu\'au bras presque tendu, contrôle, ne décolle pas les coudes.' },
           { id: 'marteau', name: 'Curl marteau', cue: 'Prise neutre, coudes fixes. Épaissit le bras vu de face.' },
-          { id: 'pupitre', name: 'Curl pupitre (EZ ou machine)', cue: 'Descends jusqu\'au bras presque tendu, contrôle.' },
         ],
-        why: 'Le brachial pousse le biceps vers le haut : bras plus épais.' },
-      { id: 'A6', pair: 'A6', role: 'a', group: 'Mollets', sets: 2, reps: [8, 15], rest: 15, inc: 5,
+        why: 'Le pupitre développe plus le bas du biceps : les deux se complètent (Kassiano 2025).' },
+      { id: 'A7', group: 'Abdos', sets: 3, reps: [10, 15], rest: 60, 
         options: [
-          { id: 'mollets-debout', name: 'Mollets debout (machine)', cue: 'Genoux tendus, pause 2 s en bas en étirement, monte complètement.' },
-          { id: 'mollets-presse', name: 'Mollets à la presse', cue: 'Genoux tendus, étirement complet.' },
-          { id: 'mollets-halt', name: 'Mollets debout haltère (une jambe)', cue: 'Avant du pied sur une marche, haltère du même côté, étirement complet en bas.' },
-        ],
-        why: 'Trois petites doses par semaine : les mollets récupèrent vite.' },
-      { id: 'A6b', pair: 'A6', role: 'b', group: 'Abdos', sets: 2, reps: [8, 15], rest: 60, inc: 2.5,
-        options: [
-          { id: 'releve-jambes', name: 'Relevés de jambes suspendu', bw: true, cue: 'Enroule le bassin, pas d\'élan.' },
           { id: 'crunch-poulie', name: 'Crunch à la poulie', cue: 'À genoux, enroule la colonne, les hanches ne bougent pas.' },
+          { id: 'releve-jambes', name: 'Relevés de jambes suspendu', bw: true, cue: 'Enroule le bassin vers le haut, pas d\'élan.' },
         ],
-        why: 'Deuxième dose d\'abdos de la semaine, pour qu\'ils ressortent en juin.' },
+        why: 'Des abdos plus épais se voient mieux au même taux de gras.' },
     ],
   },
   B: {
     id: 'B', name: 'Pecs · Triceps', short: 'Pecs', tone: 'peach',
-    focus: 'Haut des pecs, épaisseur du torse, triceps (2/3 du bras), mollets et abdos',
+    focus: 'Haut des pecs, triceps, épaules latérales, mollets et abdos',
     slots: [
-      { id: 'B1', group: 'Pecs — haut', sets: 3, reps: [6, 10], heavy: [5, 8], rest: 150, compound: true, grow: true, inc: 2,
+      { id: 'B1', group: 'Pecs — haut', sets: 4, reps: [6, 10], heavy: [5, 8], rest: 150, compound: true, 
         options: [
-          { id: 'incline-halt', name: 'Développé incliné haltères (30°)', cue: 'Banc à 30°, omoplates serrées, descends les haltères bas pour étirer les pecs.' },
-          { id: 'incline-barre', name: 'Développé incliné barre', cue: 'Banc à 30°, barre au haut de la poitrine, avant-bras verticaux.' },
-          { id: 'incline-machine', name: 'Développé incliné machine', cue: 'Règle le siège pour que les poignées arrivent au haut des pecs.' },
+          { id: 'incline-halt', name: 'Développé incliné haltères (30°)', cue: 'Banc à 30°, omoplates serrées, coudes à 45–60° du corps, descends les haltères pour étirer les pecs.' },
+          { id: 'incline-machine', name: 'Développé incliné machine', cue: 'Règle le siège pour que les poignées arrivent au haut des pecs. Coudes à 45–60° du corps.' },
         ],
-        why: 'Le haut des pecs fait le torse « rempli ». On le place en premier, quand tu es frais.' },
-      { id: 'B2', group: 'Pecs — global', sets: 3, reps: [6, 10], heavy: [5, 8], rest: 150, compound: true, grow: true, inc: 2.5,
+        why: 'Le développé incliné épaissit plus le haut des pecs que le couché. En premier, quand tu es frais.' },
+      { id: 'B2', group: 'Pecs — global', sets: 3, reps: [6, 10], heavy: [5, 8], rest: 150, compound: true, grow: true, 
         options: [
-          { id: 'couche-barre', name: 'Développé couché barre', cue: 'Pieds ancrés, léger arc, barre au bas des pecs, coudes à ~60°.' },
-          { id: 'couche-machine', name: 'Développé couché machine convergente', cue: 'Amplitude complète, pousse sans verrouiller.' },
-          { id: 'dips', name: 'Dips lestés (buste penché)', bw: true, cue: 'Buste penché vers l\'avant, descends jusqu\'à l\'étirement des pecs.' },
+          { id: 'couche-machine', name: 'Développé couché machine', cue: 'Poignées à hauteur du milieu des pecs, omoplates serrées, coudes à 45–60° du corps, amplitude complète.' },
+          { id: 'couche-barre', name: 'Développé couché barre', cue: 'Pieds ancrés, léger arc, barre au bas des pecs, coudes à 45–60° du corps.' },
         ],
-        why: 'Exercice de base qui charge lourd : volume et force pour tout le torse et les triceps.' },
-      { id: 'B3', group: 'Pecs — étirement', sets: 2, reps: [10, 15], rest: 90, inc: 2.5,
+        why: 'Autant de muscle qu\'à la barre (Haugen 2023), trajectoire guidée et sans pareur.' },
+      { id: 'B3', group: 'Pecs — étirement', sets: 3, reps: [10, 15], rest: 90, 
         options: [
           { id: 'ecarte-poulie', name: 'Écarté poulie (bas → haut)', cue: 'Poulies basses, bras légèrement fléchis, ouvre grand puis remonte vers le haut des pecs.' },
-          { id: 'pec-deck', name: 'Pec deck', cue: 'Ouverture maximale, pause d\'une seconde en étirement.' },
-          { id: 'ecarte-halt', name: 'Écarté haltères', cue: 'Descends lentement jusqu\'à l\'étirement, remonte sans cogner.' },
+          { id: 'pec-deck', name: 'Pec deck', cue: 'Ouverture maximale sans gêne à l\'épaule, pause d\'une seconde en étirement.' },
         ],
         why: 'Isolation des pecs en étirement, sans fatiguer les triceps.' },
-      { id: 'B4', group: 'Triceps — longue portion', sets: 3, reps: [10, 15], rest: 90, grow: false, inc: 2.5,
+      { id: 'B4', group: 'Triceps — longue portion', sets: 3, reps: [10, 15], rest: 90, 
         options: [
+          { id: 'barre-front', name: 'Barre au front (EZ)', cue: 'Descends la barre derrière la tête, pas sur le front, pour étirer le triceps. Coudes fixes.' },
           { id: 'ext-overhead', name: 'Extension poulie au-dessus de la tête', cue: 'Dos à la poulie, corde derrière la tête, coudes vers l\'avant : étire bien en bas.' },
-          { id: 'ext-halt', name: 'Extension haltère au-dessus de la tête', cue: 'Assis, dos calé, haltère à deux mains, descends derrière la nuque.' },
-          { id: 'barre-front', name: 'Barre au front (EZ)', cue: 'Descends la barre derrière la tête, pas sur le front, pour étirer.' },
         ],
-        why: 'Bras au-dessus de la tête : ~40 % de croissance en plus qu\'au pushdown (Maeo 2023).' },
-      { id: 'B5', pair: 'B5', role: 'a', group: 'Épaules — latéral', sets: 3, reps: [12, 20], rest: 15, inc: 1,
+        why: 'Bras vers l\'arrière de la tête : la longue portion travaille étirée. Si tes coudes tirent, passe à la poulie.' },
+      { id: 'B5a', pair: 'B5', role: 'a', group: 'Épaules — latéral', sets: 3, reps: [12, 20], rest: 15, 
         options: [
-          { id: 'lat-halt', name: 'Élévations latérales haltères', cue: 'Buste légèrement penché, monte en « versant la bouteille » vers l\'extérieur.' },
-          { id: 'lat-poulie', name: 'Élévations latérales poulie', cue: 'Câble derrière le corps, monte jusqu\'à l\'horizontale.' },
+          { id: 'lat-halt', name: 'Élévations latérales haltères', cue: 'Buste légèrement penché, bras presque tendus, monte jusqu\'à l\'horizontale sans élan.' },
+          { id: 'lat-poulie', name: 'Élévations latérales poulie', cue: 'Câble derrière le corps, bras légèrement fléchi, monte jusqu\'à l\'horizontale sans hausser les épaules.' },
         ],
         why: 'Deuxième dose de la semaine pour la carrure.' },
-      { id: 'B5b', pair: 'B5', role: 'b', group: 'Triceps — finition', sets: 2, reps: [10, 15], rest: 75, inc: 2.5,
+      { id: 'B5b', pair: 'B5', role: 'b', group: 'Triceps — finition', sets: 2, reps: [10, 15], rest: 75, 
         options: [
-          { id: 'pushdown', name: 'Extension poulie corde (pushdown)', cue: 'Coudes fixes au corps, écarte la corde en bas.' },
+          { id: 'pushdown', name: 'Extension poulie corde', cue: 'Coudes fixes au corps, écarte la corde en bas.' },
           { id: 'kickback', name: 'Kickback poulie', cue: 'Buste penché, bras parallèle au sol, tends complètement.' },
         ],
         why: 'Finition des chefs latéral et médial.' },
-      { id: 'B6a', pair: 'B6', role: 'a', group: 'Mollets', sets: 2, reps: [8, 15], rest: 15, inc: 5,
+      { id: 'B6a', pair: 'B6', role: 'a', group: 'Mollets', sets: 3, reps: [8, 15], rest: 15, 
         options: [
           { id: 'mollets-debout', name: 'Mollets debout (machine)', cue: 'Genoux tendus, pause 2 s en bas en étirement, monte complètement.' },
           { id: 'mollets-presse', name: 'Mollets à la presse', cue: 'Genoux tendus, étirement complet.' },
           { id: 'mollets-halt', name: 'Mollets debout haltère (une jambe)', cue: 'Avant du pied sur une marche, haltère du même côté, étirement complet en bas.' },
         ],
-        why: 'En superset avec les abdos : presque pas de temps en plus.' },
-      { id: 'B6', pair: 'B6', role: 'b', group: 'Abdos', sets: 3, reps: [10, 15], rest: 60, inc: 2.5,
+        why: 'Debout plutôt qu\'assis : bien plus de croissance (Kinoshita 2023).' },
+      { id: 'B6b', pair: 'B6', role: 'b', group: 'Abdos', sets: 3, reps: [8, 15], rest: 60, 
         options: [
+          { id: 'releve-jambes', name: 'Relevés de jambes suspendu', bw: true, cue: 'Enroule le bassin vers le haut, pas d\'élan.' },
           { id: 'crunch-poulie', name: 'Crunch à la poulie', cue: 'À genoux, enroule la colonne, les hanches ne bougent pas.' },
-          { id: 'releve-jambes', name: 'Relevés de jambes suspendu', bw: true, cue: 'Enroule le bassin, pas d\'élan.' },
         ],
-        why: 'Des abdos plus épais ressortent mieux en juin.' },
+        why: 'Deuxième dose d\'abdos de la semaine.' },
     ],
   },
   C: {
-    id: 'C', name: 'Jambes · Épaules', short: 'Jambes', tone: 'mint',
-    focus: 'Quadriceps, ischios, épaules, mollets',
+    id: 'C', name: 'Jambes · Haut du corps', short: 'Jambes', tone: 'mint',
+    focus: 'Rappel pecs et dos, cuisses, ischios, épaules latérales, mollets',
     slots: [
-      { id: 'C1', group: 'Quadriceps', sets: 3, reps: [6, 10], heavy: [5, 8], rest: 180, compound: true, grow: true, inc: 2.5,
+      { id: 'C1a', pair: 'C1', role: 'a', group: 'Pecs — rappel', sets: 3, reps: [8, 12], heavy: [6, 10], rest: 15, compound: true, grow: true, 
+        options: [
+          { id: 'incline-machine', name: 'Développé incliné machine', cue: 'Règle le siège pour que les poignées arrivent au haut des pecs. Coudes à 45–60° du corps.' },
+          { id: 'incline-halt', name: 'Développé incliné haltères (30°)', cue: 'Banc à 30°, omoplates serrées, coudes à 45–60° du corps, descends les haltères pour étirer les pecs.' },
+        ],
+        why: 'Deuxième passage des pecs dans la semaine, avant les jambes car le haut du corps est ta priorité.' },
+      { id: 'C1b', pair: 'C1', role: 'b', group: 'Dos — rappel', sets: 3, reps: [8, 12], heavy: [6, 10], rest: 90, compound: true, grow: true, 
+        options: [
+          { id: 'tirage-neutre', name: 'Tirage vertical prise neutre', cue: 'Coudes près du corps, poitrine haute, étirement complet en haut.' },
+          { id: 'row-machine', name: 'Rowing machine (buste appuyé)', cue: 'Poitrine contre l\'appui. Laisse les bras se tendre complètement devant, puis tire vers le nombril en serrant les omoplates.' },
+        ],
+        why: 'Deuxième passage du dos, en superset avec les pecs pour gagner du temps.' },
+      { id: 'C2', group: 'Quadriceps', sets: 3, reps: [6, 10], heavy: [5, 8], rest: 180, compound: true, 
         options: [
           { id: 'squat', name: 'Squat barre', cue: 'Descends sous le parallèle si la mobilité le permet, dos gainé, genoux dans l\'axe des pieds.' },
           { id: 'hack', name: 'Hack squat', cue: 'Pieds au milieu de la plateforme, amplitude complète.' },
           { id: 'presse', name: 'Presse à cuisses (pieds bas)', cue: 'Pieds bas et serrés, descends profond sans décoller le bassin.' },
         ],
         why: 'Le mouvement le plus rentable pour les cuisses et les fessiers.' },
-      { id: 'C2', group: 'Ischios · fessiers', sets: 3, reps: [6, 10], heavy: [5, 8], rest: 150, compound: true, inc: 2.5,
+      { id: 'C3', group: 'Ischios · fessiers', sets: 3, reps: [8, 12], heavy: [6, 10], rest: 150, compound: true, 
         options: [
-          { id: 'rdl', name: 'Soulevé de terre roumain', cue: 'Genoux légèrement fléchis, hanches en arrière, barre le long des jambes jusqu\'à l\'étirement des ischios.' },
-          { id: 'rdl-halt', name: 'Soulevé de terre roumain haltères', cue: 'Même mouvement, plus facile à apprendre.' },
+          { id: 'rdl-halt', name: 'Soulevé de terre roumain haltères', cue: 'Genoux légèrement fléchis, hanches en arrière, haltères le long des jambes jusqu\'à l\'étirement des ischios. Sangles si ta prise lâche avant.' },
+          { id: 'rdl', name: 'Soulevé de terre roumain barre', cue: 'Genoux légèrement fléchis, hanches en arrière, barre le long des jambes jusqu\'à l\'étirement des ischios.' },
         ],
         why: 'Ischios et fessiers en étirement, plus tout l\'arrière du corps.' },
-      { id: 'C3', group: 'Épaules — global', sets: 3, reps: [8, 12], heavy: [6, 10], rest: 120, compound: true, grow: true, inc: 2,
+      { id: 'C4a', pair: 'C4', role: 'a', group: 'Quadriceps — isolation', sets: 2, reps: [10, 15], rest: 15, 
         options: [
-          { id: 'dev-halt', name: 'Développé haltères assis', cue: 'Dossier presque droit, descends les haltères à hauteur d\'oreilles.' },
-          { id: 'dev-machine', name: 'Développé épaules machine', cue: 'Poignées au niveau du menton en bas.' },
-          { id: 'militaire', name: 'Développé militaire barre debout', cue: 'Fessiers serrés, la tête passe devant la barre en haut.' },
+          { id: 'legext', name: 'Leg extension (dossier incliné)', cue: 'Dossier incliné vers l\'arrière, bassin collé, pause d\'une seconde en haut.' },
+          { id: 'presse', name: 'Presse à cuisses (pieds bas)', cue: 'Pieds bas et serrés, descends profond sans décoller le bassin.' },
         ],
-        why: 'Volume pour les deltoïdes avant et latéraux, et des épaules plus fortes.' },
-      { id: 'C4', pair: 'C4', role: 'a', group: 'Ischios — étirement', sets: 3, reps: [10, 15], rest: 15, inc: 2.5,
+        why: 'Dossier incliné : le droit fémoral grossit davantage (Larsen 2025).' },
+      { id: 'C4b', pair: 'C4', role: 'b', group: 'Ischios — étirement', sets: 2, reps: [10, 15], rest: 90, 
         options: [
           { id: 'legcurl-assis', name: 'Leg curl assis', cue: 'Buste penché en avant pour étirer davantage. Contrôle la remontée.' },
           { id: 'legcurl-allonge', name: 'Leg curl allongé', cue: 'Hanches plaquées sur le banc.' },
         ],
-        why: 'Assis plutôt qu\'allongé : nettement plus de croissance des ischios (Maeo 2021).' },
-      { id: 'C4b', pair: 'C4', role: 'b', group: 'Quadriceps — isolation', sets: 3, reps: [10, 15], rest: 90, inc: 2.5,
+        why: 'Assis plutôt qu\'allongé : plus de croissance des ischios (Maeo 2021).' },
+      { id: 'C5a', pair: 'C5', role: 'a', group: 'Épaules — latéral', sets: 4, reps: [12, 20], rest: 15, 
         options: [
-          { id: 'legext', name: 'Leg extension', cue: 'Dossier incliné vers l\'arrière si possible, pause en haut.' },
+          { id: 'lat-machine', name: 'Élévations latérales machine', cue: 'Coudes qui mènent le mouvement, arrête-toi à l\'horizontale.' },
+          { id: 'lat-poulie', name: 'Élévations latérales poulie', cue: 'Câble derrière le corps, bras légèrement fléchi, monte jusqu\'à l\'horizontale sans hausser les épaules.' },
+          { id: 'lat-halt', name: 'Élévations latérales haltères', cue: 'Buste légèrement penché, bras presque tendus, monte jusqu\'à l\'horizontale sans élan.' },
         ],
-        why: 'Complète les quadriceps sans fatiguer le dos.' },
-      { id: 'C5', pair: 'C5', role: 'a', group: 'Épaules — latéral', sets: 3, reps: [12, 20], rest: 15, inc: 1,
-        options: [
-          { id: 'lat-poulie', name: 'Élévations latérales poulie', cue: 'Câble derrière le corps, monte jusqu\'à l\'horizontale.' },
-          { id: 'lat-halt', name: 'Élévations latérales haltères', cue: 'Buste légèrement penché, pas d\'élan.' },
-          { id: 'lat-machine', name: 'Élévations latérales machine', cue: 'Coudes qui mènent le mouvement.' },
-        ],
-        why: 'Troisième dose de la semaine : 9 séries de latéral, la base de la carrure.' },
-      { id: 'C5b', pair: 'C5', role: 'b', group: 'Mollets', sets: 3, reps: [8, 15], rest: 75, inc: 5,
+        why: 'Troisième dose de la semaine : 10 séries au total, la base de la carrure.' },
+      { id: 'C5b', pair: 'C5', role: 'b', group: 'Mollets', sets: 3, reps: [8, 15], rest: 75, 
         options: [
           { id: 'mollets-debout', name: 'Mollets debout (machine)', cue: 'Genoux tendus, pause 2 s en bas en étirement, monte complètement.' },
           { id: 'mollets-presse', name: 'Mollets à la presse', cue: 'Genoux tendus, étirement complet.' },
           { id: 'mollets-halt', name: 'Mollets debout haltère (une jambe)', cue: 'Avant du pied sur une marche, haltère du même côté, étirement complet en bas.' },
         ],
-        why: 'Debout plutôt qu\'assis : beaucoup plus de croissance des mollets (Kinoshita 2023).' },
+        why: 'Debout, genoux tendus : bien plus de croissance qu\'assis (Kinoshita 2023).' },
     ],
   },
 };
@@ -790,19 +789,21 @@ const DAY_ORDER = ['A', 'B', 'C'];
 
 /** Pourquoi ce programme (affiché dans l'onglet Programme). */
 const SCIENCE = [
-  { t: 'Volume progressif', d: '20 à 26 séries par séance, +1 série sur les exercices clés aux blocs Volume et Pic. Plus de séries = plus de muscle, avec des rendements décroissants : on monte par paliers plutôt que d\'un coup.', src: 'Pelland et al., 2024' },
-  { t: 'Près de l\'échec', d: 'RIR = répétitions qu\'il te reste. On commence à 3 et on finit à 1–0. La croissance augmente quand on s\'arrête près de l\'échec ; sur les gros mouvements on reste à 1 pour la sécurité.', src: 'Robinson et al., 2024' },
-  { t: 'Muscles étirés', d: 'Extension triceps au-dessus de la tête, leg curl assis, mollets debout, curl incliné : chaque fois que c\'est possible, l\'exercice qui étire le muscle sous charge.', src: 'Maeo 2021, 2023 ; Kinoshita 2023' },
-  { t: 'Priorité esthétique', d: '9 séries d\'élévations latérales par semaine, dos large, haut des pecs en premier, triceps en position longue : ce qui change le plus la silhouette.', src: '' },
+  { t: 'Le volume d\'abord', d: 'Passer de 6 à 12 séries par muscle et par semaine fait plus grossir. À volume égal, le nombre de jours ne change presque rien : ton découpage en 3 séances tient la route.', src: 'Pelland et al., 2026' },
+  { t: 'Le haut du corps en priorité', d: 'Pecs et dos passent deux fois par semaine, les épaules latérales trois fois. Les jambes gardent environ 5 séries par muscle, assez pour progresser.', src: '' },
+  { t: 'Près de l\'échec', d: 'RIR = répétitions qu\'il te reste. On commence à 3 et on se rapproche de l\'échec dans chaque bloc. Sur les gros mouvements, on garde toujours 1 rep de marge.', src: 'Robinson et al., 2024' },
+  { t: 'Machine ou charges libres', d: 'Même prise de muscle. Prends ce qui respecte tes épaules : pas de dips ni de développé au-dessus de la tête dans ce programme.', src: 'Haugen et al., 2023' },
+  { t: 'Des exercices qui se complètent', d: 'Curl incliné et pupitre ne développent pas la même zone du biceps. Mollets debout et leg curl assis font mieux que leurs équivalents plus courants.', src: 'Kassiano 2025 ; Kinoshita 2023 ; Maeo 2021' },
   { t: 'Décharges planifiées', d: 'Une semaine plus légère toutes les 5–6 semaines pour éliminer la fatigue et continuer à progresser jusqu\'en juin.', src: '' },
 ];
 
 /* Matériel de chaque variante : fixe le palier de charge (Réglages → Ta salle)
    et active le calculateur de disques pour les barres olympiques. */
 const OPT_EQ = {
+  'traction-elast': 'bw',
   traction: 'bw', 'tirage-large': 'cable', 'tirage-neutre': 'cable', 'row-appuye': 'dumbbell', 'row-machine': 'machine', 'row-tbar': 'machine',
   pullover: 'cable', 'tirage-uni': 'cable', 'lat-poulie': 'cable', 'lat-halt': 'dumbbell', 'lat-machine': 'machine', facepull: 'cable', 'oiseau-poulie': 'cable',
-  'curl-incline': 'dumbbell', 'curl-bayesian': 'cable', marteau: 'dumbbell', pupitre: 'machine', 'incline-halt': 'dumbbell', 'incline-barre': 'barbell',
+  'curl-incline': 'dumbbell', 'curl-bayesian': 'cable', marteau: 'dumbbell', pupitre: 'ez', 'incline-halt': 'dumbbell', 'incline-barre': 'barbell',
   'incline-machine': 'machine', 'couche-barre': 'barbell', 'couche-machine': 'machine', dips: 'bw', 'ecarte-poulie': 'cable', 'pec-deck': 'machine',
   'ecarte-halt': 'dumbbell', 'ext-overhead': 'cable', 'ext-halt': 'dumbbell', 'barre-front': 'ez', pushdown: 'cable', kickback: 'cable', 'crunch-poulie': 'cable',
   'releve-jambes': 'bw', squat: 'barbell', hack: 'machine', presse: 'machine', rdl: 'barbell', 'rdl-halt': 'dumbbell', 'dev-halt': 'dumbbell',
@@ -819,11 +820,24 @@ const MUSCLES = {
   biceps: 'Biceps', triceps: 'Triceps', abs: 'Abdos', quads: 'Quadriceps', hams: 'Ischios', glutes: 'Fessiers', calves: 'Mollets',
 };
 const SLOT_MUSCLES = {
-  A1: { lats: 1, biceps: 0.5, drear: 0.5 }, A2: { upper: 1, lats: 0.5, biceps: 0.5, drear: 0.5 }, A3: { lats: 1 }, A4: { dside: 1 }, A4b: { drear: 1, upper: 0.5 },
-  A5: { biceps: 1 }, A5b: { biceps: 1 }, A6: { calves: 1 }, A6b: { abs: 1 }, B6a: { calves: 1 }, B1: { chest: 1, dfront: 0.5, triceps: 0.5 }, B2: { chest: 1, triceps: 0.5, dfront: 0.5 }, B3: { chest: 1 },
-  B4: { triceps: 1 }, B5: { dside: 1 }, B5b: { triceps: 1 }, B6: { abs: 1 }, C1: { quads: 1, glutes: 0.5 }, C2: { hams: 1, glutes: 1 },
-  C3: { dfront: 1, dside: 0.5, triceps: 0.5 }, C4: { hams: 1 }, C4b: { quads: 1 }, C5: { dside: 1 }, C5b: { calves: 1 },
+  A1: { lats: 1, biceps: 0.5, drear: 0.5 }, A2: { lats: 1, biceps: 0.5, drear: 0.5 }, A3: { upper: 1, lats: 0.5, biceps: 0.5, drear: 0.5 }, A4: { lats: 1 },
+  A5a: { dside: 1 }, A5b: { drear: 1, upper: 0.5 }, A6a: { biceps: 1 }, A6b: { biceps: 1 }, A7: { abs: 1 },
+  B1: { chest: 1, dfront: 0.5, triceps: 0.5 }, B2: { chest: 1, triceps: 0.5, dfront: 0.5 }, B3: { chest: 1 }, B4: { triceps: 1 }, B5a: { dside: 1 }, B5b: { triceps: 1 }, B6a: { calves: 1 }, B6b: { abs: 1 },
+  C1a: { chest: 1, dfront: 0.5, triceps: 0.5 }, C1b: { lats: 1, biceps: 0.5, upper: 0.5 }, C2: { quads: 1, glutes: 0.5 }, C3: { hams: 1, glutes: 1 }, C4a: { quads: 1 }, C4b: { hams: 1 }, C5a: { dside: 1 }, C5b: { calves: 1 },
 };
+/* Exercices de l'ancien programme : gardés pour lire l'historique, plus proposés. */
+const LEGACY = {
+  'row-appuye': ['Rowing buste appuyé (haltères)', { upper: 1, lats: 0.5, biceps: 0.5 }], dips: ['Dips lestés', { chest: 1, triceps: 0.5 }, true], 'incline-barre': ['Développé incliné barre', { chest: 1, triceps: 0.5 }],
+  'ecarte-halt': ['Écarté haltères', { chest: 1 }], 'ext-halt': ['Extension haltère au-dessus de la tête', { triceps: 1 }], 'dev-halt': ['Développé haltères assis', { dfront: 1, dside: 0.5, triceps: 0.5 }],
+  'dev-machine': ['Développé épaules machine', { dfront: 1, dside: 0.5, triceps: 0.5 }], militaire: ['Développé militaire barre debout', { dfront: 1, dside: 0.5, triceps: 0.5 }],
+  'mollets-debout': ['Mollets debout (machine)', { calves: 1 }], 'mollets-presse': ['Mollets à la presse', { calves: 1 }], 'mollets-halt': ['Mollets debout haltère', { calves: 1 }],
+};
+const LEGACY_SLOTS = {};
+for (const d of DAY_ORDER) for (const [o, [name, m, bw]] of Object.entries(LEGACY)) {
+  const id = `${d}x-${o}`; SLOT_MUSCLES[id] = m;
+  LEGACY_SLOTS[id] = { id, group: 'Ancien programme', sets: 3, reps: [8, 12], rest: 90, options: [{ id: o, name, bw, cue: 'Exercice de l\'ancien programme, gardé dans ton historique.' }], why: 'Il ne fait plus partie des séances.' };
+}
+
 
 'use strict';
 /* =====================================================================
@@ -876,7 +890,7 @@ const SLOT_MUSCLES = {
   const defaultSteps = () => Object.fromEntries(Object.entries(EQUIPMENT).map(([k, v]) => [k, v.step]));
   const emptyData = () => ({
     version: 2,
-    profile: { startWeight: 66, junePhase: 'seche', name: 'Alan' },
+    profile: { startWeight: 66, junePhase: 'prise', name: 'Alan' },
     sessions: [], choice: {}, boxing: [], weights: [], waist: [], pins: {}, lastBackup: 0, backupSnooze: 0,
     settings: { sound: true, focus: true, steps: defaultSteps(), bar: 20 },
   });
@@ -905,7 +919,15 @@ const SLOT_MUSCLES = {
     out.settings.steps = { ...defaultSteps(), ...((d.settings || {}).steps || {}) };
     // Tout ce qui est fait avant le 4 janvier est une séance d'essai : elle ne compte pas.
     out.sessions = (out.sessions || []).map((s) => (s.startedAt < PROGRAM_START.getTime() || s.week === 0 ? { ...s, week: 0, practice: true } : s));
-    out.pins = out.pins || {}; out.version = 5;
+    out.pins = out.pins || {};
+    if ((d.version || 0) < 6) {
+      // Nouveau programme : chaque exercice déjà fait est rangé à sa nouvelle place, sinon dans « Ancien programme ».
+      const place = (dayId, opt, old) => { const sl = DAYS[dayId] && DAYS[dayId].slots.find((x) => x.options.some((o) => o.id === opt)); return sl ? sl.id : LEGACY_SLOTS[`${dayId}x-${opt}`] ? `${dayId}x-${opt}` : old; };
+      out.sessions = out.sessions.map((s) => ({ ...s, ex: s.ex.map((e) => ({ ...e, slot: place(s.day, e.opt, e.slot) })) })).map((s) => ({ ...s, ex: s.ex.filter((e) => slotById(e.slot)) }));
+      out.pins = Object.fromEntries(Object.entries(out.pins).map(([k, v]) => { const [sl, o] = k.split('|'); return [`${place(sl[0], o, sl)}|${o}`, v]; }));
+      out.choice = {}; if (out.profile.junePhase === 'seche') out.profile.junePhase = 'prise';
+    }
+    out.version = 6;
     return out;
   }
   async function load() {
@@ -957,19 +979,23 @@ const SLOT_MUSCLES = {
   function rirFor(w, slot) {
     const b = blockFor(w);
     const r = b.deload ? 4 : b.rir[Math.min(Math.max(0, w - b.from), b.rir.length - 1)];
+    if (slot && slot.rir != null && !b.deload) return slot.rir;
     return slot && slot.compound ? Math.max(1, r) : r;
   }
-  const slotById = (id) => { for (const d of DAY_ORDER) { const s = DAYS[d].slots.find((x) => x.id === id); if (s) return s; } return null; };
+  const slotById = (id) => { for (const d of DAY_ORDER) { const s = DAYS[d].slots.find((x) => x.id === id); if (s) return s; } return LEGACY_SLOTS[id] || null; };
   const optFor = (slot, optId) => slot.options.find((o) => o.id === (optId || D().choice[slot.id])) || slot.options[0];
   const partnerOf = (dayId, slot) => (slot.pair ? DAYS[dayId].slots.find((x) => x.pair === slot.pair && x.role !== slot.role) : null);
 
+  /** Tractions : une série de plus dès que toutes les séries ont atteint l'objectif. */
+  const reachedAdd = (slot) => (historyMap().get(`${slot.id}|${optFor(slot).id}`) || []).some((h) => !h.e.deload && workSets(h.e).length >= 2 && workSets(h.e).every((x) => x.r >= slot.addAt));
   function prescription(slot, w) {
     const b = blockFor(w);
     let sets = slot.sets;
     if (slot.grow && (b.id === 'vol' || b.id === 'pic')) sets += 1;
+    if (slot.addAt && w >= programWeek(now()) && reachedAdd(slot)) sets += 1;
     if (b.deload) sets = Math.ceil(slot.sets / 2);
     const reps = b.id === 'int' && slot.heavy ? slot.heavy : slot.reps;
-    const technique = b.id === 'pic' && !slot.compound ? 'Dernière série : continue en partielles dans l\'étirement jusqu\'à l\'échec.' : '';
+    const technique = '';
     return { sets, lo: reps[0], hi: reps[1], rir: rirFor(w, slot), rest: slot.rest, deload: !!b.deload, technique };
   }
   /** Durée d'une liste [{slot, sets, rest}] : les supersets s'enchaînent. */
@@ -1056,7 +1082,9 @@ const SLOT_MUSCLES = {
       if (tr) {
         // Pas encore d'historique compté : on part de la force mesurée pendant les essais.
         const ts = workSets(tr.e), top = ts.reduce((a, x) => ((x.w || 0) >= (a.w || 0) ? x : a), ts[0]);
-        return { kind: 'trial', w: floorTo(Math.max(0, loadFor(meanE1(tr.e, ts), mid)), step), reps: mid, summary: setTxt(tr.e, top), date: tr.s.startedAt };
+        const te = meanE1(tr.e, ts), w0 = floorTo(Math.max(0, loadFor(te, mid)), step);
+        const rp = body && w0 === 0 ? clamp(Math.round((te / body - 1) * 30 - e.rir), Math.min(3, e.lo), mid) : mid; // au poids du corps, on vise ce qui est faisable
+        return { kind: 'trial', w: w0, reps: rp, summary: setTxt(tr.e, top), date: tr.s.startedAt };
       }
       return { kind: 'first', reps: mid };
     }
@@ -1091,6 +1119,8 @@ const SLOT_MUSCLES = {
     const repsAt = (w) => (e1 / (w + body) - 1) * 30 - e.rir;
     const canUp = (n) => repsAt(topW + step * n) >= e.lo - 0.5;
     const upReps = (n) => clamp(Math.round(repsAt(topW + step * n)), e.lo, e.hi);
+    const own = slotById(e.slot);
+    if (own && own.addAt && sets.length < e.sets.length && top.every((x) => x.r >= own.addAt)) return { kind: 'addset', w: topW, reps: e.hi - 2, summary };
     if (top.every((x) => x.r >= e.hi)) {
       if (canUp(1) || top.every((x) => x.r >= e.hi + 5)) {
         const jump = avgRir != null && avgRir >= e.rir + 2 && canUp(2) && step * 2 <= (topW + body) * 0.1 ? 2 : 1;
@@ -1205,7 +1235,7 @@ const SLOT_MUSCLES = {
     return before.length ? before[before.length - 1].kg : null;
   }
   const phaseFor = (w) => (w <= 22 ? 'prise' : D().profile.junePhase);
-  const PHASES = { prise: 'Prise de masse', seche: 'Définition', maintien: 'Consolidation' };
+  const PHASES = { prise: 'Prise de masse', seche: 'Mini-sèche', maintien: 'Consolidation' };
   function targetRate(w) { const ph = phaseFor(w); if (ph === 'seche') return -0.3; if (ph === 'maintien') return 0; return w <= 11 ? 0.25 : 0.2; }
   function targetWeight(d) {
     const x = sod(d); let wt = D().profile.startWeight;
@@ -1337,8 +1367,8 @@ const SLOT_MUSCLES = {
   // ---------------------------------------------------------------------
   const tempoFor = (slot) => (slot.compound ? 'Descente 2 s contrôlée, remontée puissante' : /latéral|arrière/i.test(slot.group) ? 'Montée 1 s, descente 2 s, sans élan' : 'Descente 3 s, 1 s de pause en étirement');
   const exName = (e) => optFor(slotById(e.slot), e.opt).name;
-  const slotLabel = (slot) => (slot.pair ? slot.pair.slice(1) + (slot.role === 'b' ? 'b' : 'a') : slot.id.slice(1));
-  const KEY_LIFTS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2', 'C3'];
+  const slotLabel = (slot) => (slot.id.slice(1));
+  const KEY_LIFTS = ['A1', 'A3', 'B1', 'B2', 'C1b', 'C2', 'C3'];
   const liftHist = (key) => (historyMap().get(key) || []).filter((x) => workSets(x.e).length); // du plus récent au plus ancien
   const pct = (a, b) => (b ? ((a - b) / b) * 100 : 0);
   const signed = (v, unit = '', fmt = f1) => `${v > 0 ? '+' : v < 0 ? '−' : '±'}${fmt(Math.abs(v))}${unit}`;
@@ -1367,6 +1397,7 @@ const SLOT_MUSCLES = {
       case 'trial': return `Calculé d'après ton essai du ${fmtShort(sug.date)} (${sug.summary}) : charge pour ${sug.reps} reps à RIR ${e.rir}.`;
       case 'up': return `${sug.summary} la dernière fois : haut de fourchette atteint${sug.jump > 1 ? ' avec de la marge' : ''}, on monte de ${f2(stepOf(e) * sug.jump)} kg et tu vises ${sug.reps} reps.`;
       case 'extend': return `${sug.summary} : le palier suivant (${f1(sug.next)} kg) ferait sortir de la fourchette. Garde la charge et ajoute encore une rep, puis on monte.`;
+      case 'addset': return `${sug.summary} : objectif atteint. On ajoute une série avant d'ajouter du lest.`;
       case 'lower': return `${sug.summary} : trop lourd pour ${e.lo}–${e.hi} reps. On redescend pour repartir proprement.`;
       case 'back': return `${sug.days} jours sans cet exercice : on allège pour la reprise, la force revient vite.`;
       case 'assist': return `${sug.summary} : trop dur au poids du corps. Prends un élastique ou la machine assistée, ou choisis une autre variante.`;
@@ -1466,6 +1497,11 @@ const SLOT_MUSCLES = {
     let html = `<header class="head"><div><p class="date">${esc(fmtLong(nowD))} · ${pre ? 'avant-programme' : w > 26 ? 'programme terminé' : `S${w} · ${esc(b.name)}`}</p><h1>Salut, ${esc(D().profile.name || 'toi')}</h1></div>
       <div class="head-actions"><span class="chip" aria-label="Semaines complètes d'affilée">${icon('flame')}${streak()}</span><button class="orb avatar" data-action="openSettings" aria-label="Réglages">${esc((D().profile.name || 'A')[0])}</button></div></header>`;
     if (state.ui.update) html += `<section class="glass alert">${icon('dl')}<p><b>Nouvelle version disponible</b><br><span class="muted small">Tes données ne bougent pas.</span></p><button class="pill solid" data-action="reloadApp">Mettre à jour</button></section>`;
+    if (w >= 19 && w <= 22 && !D().juneOk) {
+      const ws = [...D().waist].sort((a, b) => (a.d < b.d ? -1 : 1)), dw = ws.length > 1 ? ws[ws.length - 1].cm - ws[0].cm : null;
+      html += `<section class="glass"><span class="eyebrow">Bilan de mi-mai</span><h3 class="h3">Mini-sèche en juin ?</h3><p class="muted small">${dw == null ? 'Note ton tour de taille dans Stats pour comparer avec janvier.' : `Ton tour de taille : <b class="fg">${signed(dw, ' cm')}</b> depuis janvier.`} Au-delà de 3 à 4 cm, ou si tes abdos ont disparu, une mini-sèche se justifie. Sinon, continue à progresser.</p>
+        <div class="fnav"><button class="btn${dw != null && dw > 3.5 ? ' glassy' : ''}" data-action="juneSet" data-v="prise">Je continue</button><button class="btn${dw != null && dw > 3.5 ? '' : ' glassy'}" data-action="juneSet" data-v="seche">Mini-sèche</button></div></section>`;
+    }
     if (backupDue()) html += `<section class="glass alert">${icon('upload')}<p><b>Sauvegarde tes séances</b><br><span class="muted small">Elles ne sont que sur cet iPhone. Enregistre le fichier dans Fichiers ou iCloud.</span></p><div class="stack"><button class="pill solid" data-action="exportJSON">Sauvegarder</button><button class="pill" data-action="laterBackup">Plus tard</button></div></section>`;
     html += daysStrip(tk, 'noop');
     if (pre) {
@@ -1777,8 +1813,8 @@ const SLOT_MUSCLES = {
         <div class="srow"><span>Poids de la barre</span><div class="stepper"><button data-action="barW" data-d="-5" aria-label="Diminuer">${icon('minus')}</button><b>${f0(st.bar)} kg</b><button data-action="barW" data-d="5" aria-label="Augmenter">${icon('plus')}</button></div></div>
         <p class="muted small">L'écart entre deux charges disponibles. Les suggestions tombent toujours sur une charge qui existe (pas de 31,7 kg).</p></section>
       <p class="section">Objectif de poids en juin</p>
-      <section class="glass"><div class="seg">${[['seche', 'Définition'], ['maintien', 'Maintien'], ['prise', 'Prise']].map(([v, l]) => `<button aria-pressed="${p.junePhase === v}" data-action="june" data-v="${v}">${l}</button>`).join('')}</div>
-        <p class="muted small">${p.junePhase === 'seche' ? 'Du 7 au 30 juin : environ −1 kg pour faire ressortir le muscle.' : p.junePhase === 'maintien' ? 'Du 7 au 30 juin : tu gardes ton poids maximum.' : 'Tu continues la prise jusqu\'au 30 juin (+0,2 kg/semaine).'}</p></section>
+      <section class="glass"><div class="seg">${[['seche', 'Mini-sèche'], ['maintien', 'Maintien'], ['prise', 'Prise']].map(([v, l]) => `<button aria-pressed="${p.junePhase === v}" data-action="june" data-v="${v}">${l}</button>`).join('')}</div>
+        <p class="muted small">${p.junePhase === 'seche' ? 'Du 7 au 30 juin : environ −1 kg, si ton tour de taille a trop augmenté.' : p.junePhase === 'maintien' ? 'Du 7 au 30 juin : tu gardes ton poids maximum.' : 'Tu continues la prise jusqu\'au 30 juin (+0,2 kg/semaine).'}</p></section>
       <p class="section">Séance</p>
       <section class="glass"><div class="srow"><span>Un exercice à la fois</span><button class="switch" role="switch" aria-checked="${st.focus !== false}" data-action="toggleFocus" aria-label="Un exercice à la fois"></button></div><div class="srow"><span>Son de fin de repos</span><button class="switch" role="switch" aria-checked="${st.sound}" data-action="toggleSound" aria-label="Son de fin de repos"></button></div>
         <p class="muted small">Safari ne peut pas faire vibrer l'iPhone : bip + flash à la fin du repos. Coupe le mode silencieux.</p></section>
@@ -1990,7 +2026,7 @@ const SLOT_MUSCLES = {
     const rows = fake.ex.map((e) => {
       const slot = slotById(e.slot), o = optFor(slot, e.opt), sug = suggestion(e, fake);
       const wTxt = sugText(sug, e);
-      return `<div class="li"><span class="idx tone-${DAY_TONE[sh.day]}">${slot.pair ? slot.pair.slice(1) + (slot.role === 'b' ? 'b' : 'a') : slot.id.slice(1)}</span><div class="txt"><div class="t sm">${esc(o.name)}</div><div class="s">${e.sets.length} × ${e.lo}–${e.hi} · ${esc(wTxt)}${slot.compound ? ' · échauffement' : ''}</div></div>${sug.kind === 'up' || sug.kind === 'easy' ? `<span class="pill">${icon('up')}+${f2(stepOf(e) * (sug.jump || 1))} kg</span>` : ''}</div>`;
+      return `<div class="li"><span class="idx tone-${DAY_TONE[sh.day]}">${slot.id.slice(1)}</span><div class="txt"><div class="t sm">${esc(o.name)}</div><div class="s">${e.sets.length} × ${e.lo}–${e.hi} · ${esc(wTxt)}${slot.compound ? ' · échauffement' : ''}</div></div>${sug.kind === 'up' || sug.kind === 'easy' ? `<span class="pill">${icon('up')}+${f2(stepOf(e) * (sug.jump || 1))} kg</span>` : ''}</div>`;
     }).join('');
     return `${sh.back ? head(DAYS[sh.day].name, 'pickSession', 'back') : head(DAYS[sh.day].name)}<p class="msg">${w === 0 ? 'Essai · ne compte pas' : esc(blockFor(clampW(w)).name)} · RIR ${w === 0 ? 3 : rirFor(clampW(w), null)} · ≈ ${estimateMin(sh.day, clampW(w), state.ui.short)} min · ${fake.ex.reduce((a, e) => a + e.sets.length, 0)} séries</p>
       <div class="seg"><button data-action="setShort" data-v="0" aria-pressed="${!state.ui.short}">Complète · ${estimateMin(sh.day, clampW(w))} min</button><button data-action="setShort" data-v="1" aria-pressed="${state.ui.short}">Courte · ${estimateMin(sh.day, clampW(w), true)} min</button></div>
@@ -2285,6 +2321,7 @@ const SLOT_MUSCLES = {
     },
     liftDetail(d) { openSheet({ type: 'lift', key: d.key }); },
     // Réglages
+    juneSet(d) { D().profile.junePhase = d.v; D().juneOk = true; commit(); toast(d.v === 'seche' ? 'Mini-sèche du 7 au 30 juin' : 'Tu continues la prise'); },
     june(d) { D().profile.junePhase = d.v; commit(); },
     eqStep(d) { const opts = [0.5, 1, 1.25, 2, 2.5, 5, 10]; const cur = D().settings.steps[d.k]; let i = opts.findIndex((v) => Math.abs(v - cur) < 1e-6); if (i < 0) i = 4; D().settings.steps[d.k] = opts[clamp(i + Number(d.d), 0, opts.length - 1)]; commit(); },
     barW(d) { D().settings.bar = clamp((D().settings.bar || 20) + Number(d.d), 5, 25); commit(); },
@@ -2338,7 +2375,7 @@ const SLOT_MUSCLES = {
   function loadDemo() {
     const d = emptyData(); state.data = d;
     let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
-    const BASE = { traction: 0, 'row-appuye': 18, pullover: 20, 'lat-poulie': 5, facepull: 20, 'curl-incline': 10, marteau: 12, 'incline-halt': 22, 'couche-barre': 60, 'ecarte-poulie': 10, 'ext-overhead': 20, 'lat-halt': 8, pushdown: 20, 'crunch-poulie': 30, squat: 70, rdl: 60, 'dev-halt': 16, 'legcurl-assis': 35, legext: 40, 'mollets-debout': 60 };
+    const BASE = { traction: 0, 'row-appuye': 18, pullover: 20, 'lat-poulie': 5, facepull: 20, 'curl-incline': 10, marteau: 12, 'incline-halt': 22, 'couche-barre': 60, 'ecarte-poulie': 10, 'ext-overhead': 20, 'lat-halt': 8, pushdown: 20, 'crunch-poulie': 30, squat: 70, rdl: 60, 'dev-halt': 16, 'legcurl-assis': 35, legext: 40, 'mollets-debout': 60, 'tirage-large': 45, 'tirage-neutre': 45, 'row-machine': 40, 'tirage-uni': 15, pupitre: 20, 'couche-machine': 45, 'incline-machine': 35, 'barre-front': 20, 'rdl-halt': 22, 'lat-machine': 15, 'releve-jambes': 0 };
     for (let t = new Date(2026, 11, 27); t <= new Date(DEMO_BASE); t = addDays(t, 1)) { if (rnd() < 0.2) continue; const days = daysBetween(PROGRAM_START, t); d.weights.push({ d: dkey(t), kg: Math.round((66 + Math.max(0, days) * (0.215 / 7) + (rnd() - 0.5) * 0.8) * 10) / 10 }); }
     for (let k = 0; k <= 10; k += 1) d.waist.push({ d: dkey(addDays(PROGRAM_START, k * 7)), cm: Math.round((75.5 + k * 0.08 + (rnd() - 0.5) * 0.3) * 10) / 10 });
     const plan = [[new Date(2027, 0, 4), 'A'], [new Date(2027, 0, 6), 'B'], [new Date(2027, 0, 8), 'C']];
@@ -2363,7 +2400,7 @@ const SLOT_MUSCLES = {
       for (const slot of DAYS[day].slots) {
         const p = prescription(slot, w), opt = slot.options[0]; const n = (count[slot.id] = (count[slot.id] || 0) + 1);
         const step = d.settings.steps[eqOf(opt.id)] || 2.5;
-        let wt = (BASE[opt.id] ?? 10) + step * Math.floor((n - 1) / 2);
+        let wt = slot.addAt || opt.bw ? 0 : (BASE[opt.id] ?? 10) + step * Math.floor((n - 1) / 2);
         if (p.deload) wt = Math.round(wt * 0.9 / step) * step; if (blockFor(w).id === 'int' && slot.heavy) wt += step * 2;
         const e = { slot: slot.id, opt: opt.id, lo: p.lo, hi: p.hi, rir: p.rir, rest: p.rest, deload: p.deload, note: '', warm: 3, sets: [] };
         for (let k = 0; k < p.sets; k += 1) { const r = clamp(p.hi - 1 - k + ((n - 1) % 2) + Math.round(rnd()), p.lo, p.hi); clock += (40 + p.rest) * 1000; e.sets.push({ r, w: wt, done: true, at: clock, rir: w >= 7 ? Math.round(rnd() * 2) : undefined }); }
@@ -2405,4 +2442,4 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 </script>
 </body>
 </html>
-<!-- build:2f341bfc1c -->
+<!-- build:15c2dee17c -->
